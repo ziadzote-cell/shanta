@@ -310,7 +310,7 @@
       --orange-pale: #0f2a44;
       --shadow: none;
     }
-    body { background: #000; color: var(--ink); }
+    body { overflow-x: hidden; background: #000; color: var(--ink); }
     .topbar { background: rgba(0,0,0,.78); border-color: #252529; }
     .brand-mark { background: linear-gradient(145deg,#42adff,#0874df); }
     .saved-state { color: #a1a1a6; }
@@ -542,7 +542,7 @@
                 <div class="field"><label for="departure">تاريخ المغادرة <span style="font-weight:400;color:#9aa49d">(اختياري)</span></label><input id="departure" name="departure" type="date"></div>
                 <div class="field weather-field"><span class="field-label">الطقس المتوقع <span style="font-weight:400;color:#9aa49d">(اختياري)</span></span>
                   <div class="weather-options" role="radiogroup" aria-label="الطقس المتوقع">
-                    <div class="weather-option"><input type="radio" name="weather" id="weatherAny" value="any" checked><label for="weatherAny"><svg class="icon"><use href="#i-spark"/></svg>تلقائي</label></div>
+                    <div class="weather-option"><input type="radio" name="weather" id="weatherAny" value="any" checked><label for="weatherAny"><svg class="icon"><use href="#i-spark"/></svg>غير محدد</label></div>
                     <div class="weather-option"><input type="radio" name="weather" id="weatherHot" value="hot"><label for="weatherHot"><svg class="icon"><use href="#i-sun"/></svg>حار</label></div>
                     <div class="weather-option"><input type="radio" name="weather" id="weatherMild" value="mild"><label for="weatherMild"><svg class="icon"><use href="#i-cloud"/></svg>معتدل</label></div>
                     <div class="weather-option"><input type="radio" name="weather" id="weatherCold" value="cold"><label for="weatherCold"><svg class="icon"><use href="#i-snow"/></svg>بارد</label></div>
@@ -627,6 +627,7 @@
       add('stay', 'تأكيد السكن والعنوان', 'documents');
       add('cards', 'بطاقات الدفع ومبلغ نقدي', 'documents');
       add('insurance', 'وثيقة التأمين ونسخ الأوراق', 'documents', 'احتفظ بنسخة رقمية احتياطية');
+      add('entry-rules', 'التأشيرة ومتطلبات الدخول (إن لزمت)', 'documents', 'تحقق منها بحسب جنسيتك والوجهة');
       add('phone', 'الجوال', 'electronics');
       add('phone-charger', 'شاحن الجوال', 'electronics');
       add('powerbank', 'بطارية متنقلة', 'electronics', 'تأكد من متطلبات شركة الطيران', '١');
@@ -714,7 +715,7 @@
       document.getElementById('progressRing').style.setProperty('--progress', `${percent}%`);
       document.getElementById('progressRing').setAttribute('aria-label', `نسبة التجهيز ${percent} بالمئة`);
       updateSuitcase(total ? done / total : 0, trip.destination);
-      document.getElementById('progressTitle').textContent = percent === 100 && total ? 'يا سلام، كل شيء جاهز!' : 'قائمة رحلتك جاهزة';
+      document.getElementById('progressTitle').textContent = percent === 100 && total ? 'يا سلام، كل شيء جاهز!' : (trip.destination ? `قائمة رحلتك إلى ${trip.destination}` : 'قائمة رحلتك جاهزة');
       const pills = [
         `${icon('i-pin')}<span>${escapeHtml(trip.destination || 'وجهتك')}</span>`,
         `${icon('i-calendar')}<span>${dayWord(Number(trip.days) || 1)}</span>`,
