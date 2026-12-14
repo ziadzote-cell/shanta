@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5f0">
+  <meta name="description" content="شنطة — قائمة تجهيز سفر ذكية تناسب وجهتك وأيام رحلتك ونوعها.">
+  <title>شنطة — رحلتك تبدأ بتجهيز مرتب</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192b26;
+      --muted: #7b8780;
+      --line: #e7e8e1;
+      --paper: #fff;
+      --canvas: #f6f5f0;
+      --green: #17654c;
+      --green-dark: #104a39;
+      --mint: #e8f2ec;
+      --orange: #f3a65a;
+      --orange-pale: #fff2e3;
+      --shadow: 0 12px 34px rgba(30, 55, 44, .06);
+      --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: "Noto Sans Arabic", "Geeza Pro", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(243, 166, 90, .75); outline-offset: 3px;
+    }
+    .icon { width: 19px; height: 19px; display: inline-block; flex: 0 0 auto; }
+    .shell { min-height: 100vh; }
+    .topbar {
+      height: 76px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(20px, 5vw, 76px); border-bottom: 1px solid #e9e9e3;
+      background: rgba(255,255,255,.7);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+    .brand-mark { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; color: white; background: var(--green); }
+    .brand-mark .icon { width: 23px; height: 23px; }
+    .brand-name { font-size: 21px; line-height: 1; font-weight: 850; letter-spacing: -.7px; }
+    .brand-sub { display: block; margin-top: 5px; font-size: 10px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+    .top-actions { display: flex; align-items: center; gap: 11px; }
+    .saved-state { display: flex; align-items: center; gap: 7px; color: #65736c; font-size: 12px; }
+    .saved-dot { width: 7px; height: 7px; border-radius: 99px; background: #5dae7e; }
+    .top-button, .soft-button, .icon-button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 40px; border: 1px solid var(--line); border-radius: 12px;
+      color: var(--ink); background: white; padding: 0 13px; transition: .18s ease;
+    }
+    .top-button:hover, .soft-button:hover, .icon-button:hover { border-color: #bfd2c6; background: #fafffb; }
+    .top-button { font-size: 12px; font-weight: 700; }
+    .hero-wrap { padding: 30px clamp(20px, 5vw, 76px) 0; }
+    .hero {
+      position: relative; overflow: hidden; min-height: 228px; padding: 35px 42px;
+      border-radius: 24px; color: white; background: var(--green-dark);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .hero:before, .hero:after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; pointer-events: none; }
+    .hero:before { width: 380px; height: 380px; left: 20%; top: -250px; }
+    .hero:after { width: 270px; height: 270px; left: 26%; top: -186px; }
+    .hero-copy { position: relative; z-index: 1; max-width: 520px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #c1dfcb; font-size: 11px; font-weight: 700; }
+    .eyebrow .icon { width: 15px; height: 15px; color: var(--orange); }
+    h1 { margin: 9px 0 6px; font-size: clamp(27px, 3.4vw, 38px); letter-spacing: -.8px; line-height: 1.3; }
+    .hero-copy p { margin: 0; max-width: 430px; color: #c1d4cb; font-size: 13px; }
+    .hero-note { display: flex; align-items: center; gap: 8px; margin-top: 19px; color: #e4eee8; font-size: 11px; }
+    .hero-note .icon { color: var(--orange); width: 17px; }
+    .hero-art { position: relative; z-index: 1; width: 220px; min-width: 170px; margin-left: 5%; }
+    .hero-art svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 18px rgba(0,0,0,.12)); }
+    main { padding: 28px clamp(20px, 5vw, 76px) 64px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 22px; }
+    .main-column { min-width: 0; }
+    .sidebar { display: grid; gap: 16px; }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); box-shadow: var(--shadow); }
+    .progress-card { display: grid; grid-template-columns: 1fr auto; gap: 20px; padding: 22px 24px; align-items: center; }
+    .section-kicker { margin: 0 0 3px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .progress-title { margin: 0; font-size: 19px; letter-spacing: -.35px; }
+    .trip-summary { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+    .summary-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; border-radius: 99px; color: #52645b; background: #f2f5f1; font-size: 10px; font-weight: 650; }
+    .summary-pill .icon { width: 13px; height: 13px; color: var(--green); }
+    .progress-right { display: flex; align-items: center; gap: 16px; }
+    .progress-copy { min-width: 105px; text-align: left; }
+    .progress-copy strong { display: block; font-size: 16px; }
+    .progress-copy span { color: var(--muted); font-size: 10px; }
+    .ring { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--green) var(--progress, 0%), #edf0eb 0); position: relative; }
+    .ring:before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: white; }
+    .ring span { position: relative; z-index: 1; font-size: 12px; font-weight: 800; color: var(--green-dark); }
+    .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 2px 14px; }
+    .list-heading h2 { margin: 0; font-size: 18px; }
+    .list-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .toolbar-actions { display: flex; gap: 8px; }
+    .soft-button { min-height: 36px; padding-inline: 11px; font-size: 11px; font-weight: 700; }
+    .soft-button .icon { width: 15px; height: 15px; }
+    .filters { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 13px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn { white-space: nowrap; border: 1px solid transparent; border-radius: 10px; padding: 7px 12px; background: transparent; color: #7b8780; font-size: 11px; font-weight: 700; }
+    .filter-btn:hover { background: #eeefe9; }
+    .filter-btn.active { color: white; background: var(--green); }
+    .filter-btn .count { margin-right: 4px; opacity: .74; font-size: 10px; }
+    .search-wrap { position: relative; margin-bottom: 13px; }
+    .search-wrap .icon { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: #89958d; }
+    .search-input { width: 100%; height: 42px; border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink); padding: 0 40px 0 13px; font-size: 12px; }
+    .search-input::placeholder { color: #a2aaa4; }
+    .category { margin-bottom: 12px; overflow: hidden; }
+    .category-head { min-height: 54px; padding: 0 18px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+    .category-title { display: flex; align-items: center; gap: 10px; }
+    .category-icon { width: 33px; height: 33px; display: grid; place-items: center; border-radius: 11px; color: var(--green); background: var(--mint); }
+    .category-icon .icon { width: 17px; height: 17px; }
+    .category-title h3 { margin: 0; font-size: 13px; }
+    .category-count { display: block; color: var(--muted); font-size: 10px; }
+    .category-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 10px; }
+    .collapse-icon { width: 16px; height: 16px; transition: transform .2s; }
+    .category.collapsed .collapse-icon { transform: rotate(180deg); }
+    .category.collapsed .item-list { display: none; }
+    .item-list { padding: 0 18px 10px; }
+    .packing-item { position: relative; display: flex; align-items: center; gap: 11px; min-height: 52px; border-top: 1px solid #f0f1ec; padding: 8px 0; }
+    .check-wrap { width: 22px; height: 22px; flex: 0 0 22px; position: relative; }
+    .check-wrap input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .checkmark { width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid #d9ded8; border-radius: 7px; background: white; color: white; transition: .15s; }
+    .checkmark .icon { width: 14px; height: 14px; opacity: 0; transform: scale(.6); transition: .15s; }
+    .check-wrap input:checked + .checkmark { border-color: var(--green); background: var(--green); }
+    .check-wrap input:checked + .checkmark .icon { opacity: 1; transform: scale(1); }
+    .check-wrap input:focus-visible + .checkmark { outline: 3px solid rgba(243,166,90,.7); outline-offset: 2px; }
+    .item-copy { min-width: 0; flex: 1; }
+    .item-name { display: block; font-size: 12px; font-weight: 650; transition: color .15s; }
+    .item-note { display: block; margin-top: 1px; color: #929b95; font-size: 10px; }
+    .packing-item.done .item-name { color: #919b94; text-decoration: line-through; text-decoration-color: #bac5bc; }
+    .item-qty { white-space: nowrap; color: #77847c; background: #f4f5f1; border-radius: 7px; padding: 3px 7px; font-size: 10px; }
+    .remove-item { display: none; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 8px; color: #a16b64; background: transparent; }
+    .packing-item:hover .remove-item { display: inline-flex; }
+    .remove-item:hover { background: #fff0ed; }
+    .remove-item .icon { width: 15px; height: 15px; }
+    .empty-state { padding: 38px 15px; text-align: center; color: var(--muted); }
+    .empty-state .icon { display: block; margin: 0 auto 10px; width: 28px; height: 28px; color: #9eaaa2; }
+    .empty-state strong { display: block; color: var(--ink); font-size: 13px; }
+    .empty-state span { font-size: 11px; }
+    .planner { padding: 21px; }
+    .planner-title { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 17px; }
+    .planner-title h2 { margin: 0; font-size: 16px; }
+    .planner-title p { margin: 3px 0 0; font-size: 10px; color: var(--muted); }
+    .planner-icon { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: var(--green); background: var(--mint); }
+    .planner-icon .icon { width: 18px; height: 18px; }
+    .field { margin-bottom: 14px; }
+    .field label, .field-label { display: block; margin-bottom: 6px; font-size: 11px; color: #4d5e55; font-weight: 750; }
+    .field input, .field select { width: 100%; height: 43px; border: 1px solid #e4e8e2; border-radius: 11px; padding: 0 12px; background: #fff; color: var(--ink); font-size: 12px; }
+    .field input::placeholder { color: #a6afa9; }
+    .field select { appearance: none; padding-left: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237b8780' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 12px center; }
+    .days-control { display: grid; grid-template-columns: 42px 1fr 42px; height: 43px; border: 1px solid #e4e8e2; border-radius: 11px; overflow: hidden; }
+    .days-control button { border: 0; background: #f8f9f6; color: var(--green); font-size: 19px; }
+    .days-control button:hover { background: var(--mint); }
+    .days-control input { height: 41px; border: 0; border-radius: 0; text-align: center; padding: 0; font-weight: 800; appearance: textfield; }
+    .days-control input::-webkit-inner-spin-button { appearance: none; }
+    .weather-options { display: grid; grid-template-columns: repeat(4,1fr); gap: 5px; }
+    .weather-option input { position: absolute; opacity: 0; }
+    .weather-option label { display: flex; flex-direction: column; align-items: center; gap: 1px; margin: 0; padding: 8px 2px; border: 1px solid #e9ece6; border-radius: 10px; color: #77847c; background: white; cursor: pointer; font-size: 9px; font-weight: 600; }
+    .weather-option .icon { width: 17px; height: 17px; margin-bottom: 2px; }
+    .weather-option input:checked + label { border-color: #8ab39b; color: var(--green); background: #f0f7f2; }
+    .weather-option input:focus-visible + label { outline: 3px solid rgba(243,166,90,.7); outline-offset: 2px; }
+    .generate-btn { display: flex; justify-content: center; align-items: center; gap: 9px; width: 100%; min-height: 46px; border: 0; border-radius: 12px; color: white; background: var(--green); font-size: 12px; font-weight: 800; transition: .18s; }
+    .generate-btn:hover { background: #0f543d; transform: translateY(-1px); }
+    .generate-btn .icon { width: 17px; height: 17px; }
+    .planner-foot { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 11px; color: #929c95; font-size: 9px; }
+    .planner-foot .icon { width: 13px; height: 13px; }
+    .tip-card { position: relative; overflow: hidden; padding: 17px 18px; border-color: #f1e4d6; background: #fffaf4; box-shadow: none; }
+    .tip-title { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; color: #795c3d; font-size: 11px; font-weight: 800; }
+    .tip-title .icon { width: 16px; height: 16px; color: #d28a39; }
+    .tip-card p { margin: 0; color: #8a7967; font-size: 10px; line-height: 1.8; }
+    .tip-card b { color: #70543a; }
+    .quick-card { padding: 17px 18px; }
+    .quick-card h3 { margin: 0 0 11px; font-size: 12px; }
+    .quick-row { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-top: 1px solid #f0f1ec; }
+    .quick-row:first-of-type { border-top: 0; }
+    .quick-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; background: #f2f5f1; color: var(--green); }
+    .quick-icon .icon { width: 15px; height: 15px; }
+    .quick-copy { flex: 1; }
+    .quick-copy strong { display: block; font-size: 10px; }
+    .quick-copy span { display: block; color: var(--muted); font-size: 9px; }
+    .quick-check { color: #b5beb8; }
+    .quick-check .icon { width: 16px; height: 16px; }
+    .tip-small { padding: 12px 14px; text-align: center; color: #718078; font-size: 10px; }
+    .tip-small .icon { width: 14px; height: 14px; vertical-align: middle; margin-left: 3px; color: var(--green); }
+    dialog { width: min(420px, calc(100% - 28px)); border: 1px solid var(--line); border-radius: 18px; padding: 0; box-shadow: 0 25px 80px rgba(12,35,25,.22); color: var(--ink); }
+    dialog::backdrop { background: rgba(16,35,28,.42); backdrop-filter: blur(3px); }
+    .dialog-inner { padding: 23px; }
+    .dialog-heading { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 17px; }
+    .dialog-heading h2 { margin: 0; font-size: 17px; }
+    .dialog-heading p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-close { width: 30px; height: 30px; border: 0; border-radius: 9px; color: #65736c; background: #f3f5f1; }
+    .dialog-actions { display: flex; gap: 8px; margin-top: 19px; }
+    .dialog-actions button { flex: 1; }
+    .secondary-action { border: 1px solid var(--line); border-radius: 11px; color: #617067; background: white; min-height: 43px; font-size: 11px; font-weight: 700; }
+    .toast { position: fixed; z-index: 20; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; border-radius: 12px; padding: 11px 16px; color: white; background: #20372d; font-size: 12px; box-shadow: 0 10px 30px #11271d3d; transition: .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .footer { padding: 0 20px 26px; text-align: center; color: #a1aaa4; font-size: 10px; }
+    .footer strong { color: #77847c; }
+    @media (min-width: 1500px) { .workspace { grid-template-columns: minmax(0, 1fr) 360px; gap: 25px; } }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: minmax(0,1fr) 300px; gap: 15px; }
+      .hero { padding-inline: 30px; }
+      .hero-art { width: 185px; }
+      .progress-card { padding: 19px; }
+    }
+    @media (max-width: 760px) {
+      .topbar { height: 66px; padding-inline: 18px; }
+      .saved-state { display: none; }
+      .top-button { min-height: 37px; padding-inline: 10px; }
+      .top-button span { display: none; }
+      .hero-wrap { padding: 17px 14px 0; }
+      .hero { min-height: 205px; padding: 27px 23px; border-radius: 19px; }
+      .hero-art { width: 135px; min-width: 110px; margin-left: -2%; }
+      .hero-copy p { max-width: 310px; font-size: 11px; }
+      .hero-note { font-size: 10px; margin-top: 13px; }
+      h1 { font-size: 27px; }
+      main { padding: 17px 14px 42px; }
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar { grid-row: 1; }
+      .planner { padding: 17px; }
+      .planner-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+      .planner-title { margin-bottom: 14px; }
+      .weather-field { grid-column: 1 / -1; }
+      .progress-card { padding: 17px; }
+      .progress-right { gap: 10px; }
+      .ring { width: 54px; height: 54px; }
+      .ring:before { inset: 5px; }
+      .progress-copy { min-width: 85px; }
+      .progress-copy strong { font-size: 14px; }
+      .list-toolbar { margin-top: 23px; }
+      .quick-card { display: none; }
+      .tip-card { padding: 13px 15px; }
+      .tip-card p { font-size: 10px; }
+      .tip-small { display: none; }
+    }
+    @media (max-width: 470px) {
+      .brand-name { font-size: 19px; }
+      .brand-sub { font-size: 9px; }
+      .brand-mark { width: 39px; height: 39px; }
+      .hero { min-height: 191px; padding: 24px 18px; }
+      .hero-art { width: 106px; min-width: 90px; margin-left: -5%; }
+      .hero-copy { max-width: 75%; }
+      h1 { font-size: 24px; }
+      .hero-copy p { font-size: 10px; }
+      .hero-note { font-size: 9px; }
+      .top-actions { gap: 6px; }
+      .planner-fields { grid-template-columns: 1fr; }
+      .weather-field { grid-column: auto; }
+      .progress-card { grid-template-columns: 1fr auto; gap: 8px; }
+      .trip-summary { gap: 5px; }
+      .summary-pill { padding: 4px 7px; font-size: 9px; }
+      .progress-right { display: block; text-align: center; }
+      .progress-copy { min-width: 0; text-align: center; margin-top: 4px; }
+      .progress-copy span { font-size: 9px; }
+      .ring { margin: auto; }
+      .list-toolbar { align-items: flex-end; }
+      .toolbar-actions { gap: 5px; }
+      .soft-button { min-height: 34px; padding-inline: 8px; font-size: 10px; }
+      .soft-button span { display: none; }
+      .category-head { padding-inline: 13px; }
+      .item-list { padding-inline: 13px; }
+      .category-meta { gap: 7px; }
+    }
+    @media print {
+      body { background: white; color: #111; }
+      .topbar, .hero-wrap, .sidebar, .list-toolbar, .filters, .search-wrap, .footer, .remove-item, .toast { display: none !important; }
+      main { padding: 0; }
+      .workspace { display: block; }
+      .progress-card { box-shadow: none; margin-bottom: 15px; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .category { break-inside: avoid; }
+      .packing-item.done .item-name { text-decoration: line-through; }
+      .checkmark { border: 1px solid #777; }
+    }
+  </style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8.5h14l1.2 11a1.5 1.5 0 0 1-1.5 1.7H5.3a1.5 1.5 0 0 1-1.5-1.7L5 8.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5V6a3 3 0 0 1 6 0v2.5M8 12.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 3v4M8 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19.8 11 3.5 3.5 0 0 1 19 18H7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20m8.66-15-17.32 10m0-10 17.32 10M9 4l3 2 3-2m-6 16 3-2 3 2m-9-13 1 3-3 2m16 6-1-3 3-2m-18 0 3 2-1 3m16-13-3 2 1 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-13 5h18m-11 0v2h4v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 21h18M5 21V11l7-5 7 5v10M9 21v-5a3 3 0 0 1 6 0v5M12 2v4M10.5 3.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="m8 4 4 2 4-2 5 3-2 4-3-1v10H8V10l-3 1-2-4 5-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.7 4.7 0 0 1 12 6.2a4.7 4.7 0 0 1 8.8 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12h2l1-2 2 4 1-2h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-toiletry" viewBox="0 0 24 24"><path d="M8 3h8v3H8zM7 6h10l1 15H6L7 6Zm3 0V3m4 3V3m-4 8h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m20 20-4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6m-12 8H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 14h12v7H6zm12-3h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18m-2 0-.9 14H5.9L5 6m4 0V4h6v2m-5 4v6m4-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5m0-8h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L8 21l-5-5L15 4Zm-3 3 5 5M5 3v4M3 5h4m12 12v4m-2-2h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plane" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 6h15a2 2 0 0 1 2 2v11H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13m-1 10h4m-4 0a2 2 0 1 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="شنطة، الرئيسية">
+        <span class="brand-mark"><svg class="icon"><use href="#i-bag"/></svg></span>
+        <span class="brand-name">شَنطة<span class="brand-sub">تجهيز أذكى، سفر أهدأ</span></span>
+      </a>
+      <div class="top-actions">
+        <span class="saved-state"><i class="saved-dot"></i><span id="saveStatus">محفوظ على جهازك</span></span>
+        <button class="top-button" id="shareBtn" type="button" aria-label="نسخ القائمة للمشاركة"><svg class="icon"><use href="#i-share"/></svg><span>مشاركة القائمة</span></button>
+        <button class="top-button" id="printBtn" type="button" aria-label="طباعة القائمة"><svg class="icon"><use href="#i-printer"/></svg><span>طباعة</span></button>
+      </div>
+    </header>
+
+    <div class="hero-wrap" id="top">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <div class="eyebrow"><svg class="icon"><use href="#i-spark"/></svg> رفيقك الذكي قبل كل رحلة</div>
+          <h1 id="heroTitle">خلّ بالك للرحلة،<br>وشَنطة علينا.</h1>
+          <p>قائمة تجهيز على مقاسك، من جواز السفر إلى آخر شاحن. علّم على كل غرض وانطلق وأنت مطمئن.</p>
+          <div class="hero-note"><svg class="icon"><use href="#i-check"/></svg> كل شيء محفوظ تلقائيًا على جهازك</div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 230 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="116" cy="171" rx="91" ry="12" fill="#092F25" opacity=".28"/>
+            <path d="M79 46c0-15 11-27 26-27h20c15 0 26 12 26 27v14h-17V47c0-7-4-11-11-11h-16c-7 0-11 4-11 11v13H79V46Z" fill="#F4B66F"/>
+            <rect x="34" y="52" width="162" height="112" rx="24" fill="#F6F3E9"/>
+            <path d="M38 78c0-8 6-14 14-14h126c8 0 14 6 14 14v64c0 8-6 14-14 14H52c-8 0-14-6-14-14V78Z" fill="#E8EEE4"/>
+            <path d="M112 66h7v89h-7z" fill="#D4DED4"/>
+            <rect x="68" y="88" width="32" height="33" rx="10" fill="#17654C"/>
+            <path d="M76 99h16m-16 8h11" stroke="#D6E6D9" stroke-width="3" stroke-linecap="round"/>
+            <rect x="132" y="88" width="33" height="33" rx="10" fill="#F3A65A"/>
+            <path d="m140 105 5 5 11-12" stroke="#fff9ef" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M57 153v11m116-11v11" stroke="#C7D0C4" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="197" cy="43" r="18" fill="#2D8061" opacity=".8"/><path d="m190 43 5 5 10-11" stroke="#E8F3EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="m35 37 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#F4B66F"/>
+          </svg>
+        </div>
+      </section>
+    </div>
+
+    <main>
+      <div class="workspace">
+        <section class="main-column" aria-label="قائمة الأغراض">
+          <div class="card progress-card" aria-live="polite">
+            <div>
+              <p class="section-kicker">خطة التجهيز</p>
+              <h2 class="progress-title" id="progressTitle">قائمة رحلتك جاهزة</h2>
+              <div class="trip-summary" id="tripSummary"></div>
+            </div>
+            <div class="progress-right">
+              <div class="progress-copy"><strong id="progressText">0 من 0</strong><span id="progressLabel">غرض تم تجهيزه</span></div>
+              <div class="ring" id="progressRing" role="img" aria-label="نسبة التجهيز 0 بالمئة"><span id="progressPercent">0%</span></div>
+            </div>
+          </div>
+
+          <div class="list-toolbar">
+            <div class="list-heading"><h2>قائمة التجهيز</h2><p id="listSubheading">أغراض مختارة لرحلتك، رتّبها على راحتك.</p></div>
+            <div class="toolbar-actions">
+              <button class="soft-button" id="addItemBtn" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>أضف غرضًا</span></button>
+              <button class="soft-button" id="resetBtn" type="button" title="إلغاء تحديد كل الأغراض"><svg class="icon"><use href="#i-wand"/></svg><span>إعادة التحديد</span></button>
+            </div>
+          </div>
+          <div class="filters" id="filters" role="tablist" aria-label="تصفية القائمة">
+            <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">الكل <span class="count" id="countAll"></span></button>
+            <button class="filter-btn" data-filter="pending" role="tab" aria-selected="false">باقي <span class="count" id="countPending"></span></button>
+            <button class="filter-btn" data-filter="done" role="tab" aria-selected="false">تم تجهيزه <span class="count" id="countDone"></span></button>
+          </div>
+          <div class="search-wrap"><svg class="icon"><use href="#i-search"/></svg><input class="search-input" id="searchInput" type="search" placeholder="ابحث عن غرض في القائمة..." aria-label="ابحث عن غرض"></div>
+          <div id="checklist"></div>
+        </section>
+
+        <aside class="sidebar" aria-label="تفاصيل الرحلة">
+          <section class="card planner">
+            <div class="planner-title"><div><h2>خطّط لقائمتك</h2><p>نخصصها حسب تفاصيل رحلتك</p></div><span class="planner-icon"><svg class="icon"><use href="#i-wand"/></svg></span></div>
+            <form id="tripForm">
+              <div class="planner-fields">
+                <div class="field"><label for="destination">وين وجهتك؟</label><input id="destination" name="destination" type="text" maxlength="50" placeholder="مثال: جدة، لندن، مكة" required autocomplete="off"></div>
+                <div class="field"><label for="tripType">نوع الرحلة</label><select id="tripType" name="tripType"><option value="tourism">سياحة</option><option value="work">عمل</option><option value="umrah">عمرة</option><option value="winter">شتوية</option></select></div>
+                <div class="field"><label for="days">عدد الأيام</label><div class="days-control"><button id="minusDay" type="button" aria-label="تقليل الأيام">−</button><input id="days" name="days" type="number" min="1" max="60" value="4" required><button id="plusDay" type="button" aria-label="زيادة الأيام">+</button></div></div>
+                <div class="field"><label for="departure">تاريخ المغادرة <span style="font-weight:400;color:#9aa49d">(اختياري)</span></label><input id="departure" name="departure" type="date"></div>
+                <div class="field weather-field"><span class="field-label">الطقس المتوقع <span style="font-weight:400;color:#9aa49d">(اختياري)</span></span>
+                  <div class="weather-options" role="radiogroup" aria-label="الطقس المتوقع">
+                    <div class="weather-option"><input type="radio" name="weather" id="weatherAny" value="any" checked><label for="weatherAny"><svg class="icon"><use href="#i-spark"/></svg>تلقائي</label></div>
+                    <div class="weather-option"><input type="radio" name="weather" id="weatherHot" value="hot"><label for="weatherHot"><svg class="icon"><use href="#i-sun"/></svg>حار</label></div>
+                    <div class="weather-option"><input type="radio" name="weather" id="weatherMild" value="mild"><label for="weatherMild"><svg class="icon"><use href="#i-cloud"/></svg>معتدل</label></div>
+                    <div class="weather-option"><input type="radio" name="weather" id="weatherCold" value="cold"><label for="weatherCold"><svg class="icon"><use href="#i-snow"/></svg>بارد</label></div>
+                  </div>
+                </div>
+              </div>
+              <button class="generate-btn" type="submit"><svg class="icon"><use href="#i-spark"/></svg>جهّز قائمتي</button>
+              <div class="planner-foot"><svg class="icon"><use href="#i-lock"/></svg> بياناتك تبقى على هذا الجهاز</div>
+            </form>
+          </section>
+          <section class="card tip-card" aria-label="نصيحة سفر"><div class="tip-title"><svg class="icon"><use href="#i-spark"/></svg> تلميحة من شَنطة</div><p id="tipText">خلّ <b>الأدوية الضرورية والأوراق المهمة</b> في حقيبة اليد؛ يسهل الوصول لها وقت الحاجة.</p></section>
+          <section class="card quick-card"><h3>تذكير ما قبل الإقلاع</h3>
+            <div class="quick-row"><span class="quick-icon"><svg class="icon"><use href="#i-wallet"/></svg></span><span class="quick-copy"><strong>جهّز أوراقك</strong><span>تأكد من الهوية والحجوزات</span></span><span class="quick-check"><svg class="icon"><use href="#i-check"/></svg></span></div>
+            <div class="quick-row"><span class="quick-icon"><svg class="icon"><use href="#i-device"/></svg></span><span class="quick-copy"><strong>اشحن أجهزتك</strong><span>الجوال والبطارية المتنقلة</span></span><span class="quick-check"><svg class="icon"><use href="#i-check"/></svg></span></div>
+            <div class="quick-row"><span class="quick-icon"><svg class="icon"><use href="#i-clock"/></svg></span><span class="quick-copy"><strong>راجع موعدك</strong><span>وقت الرحلة وطريقة الوصول</span></span><span class="quick-check"><svg class="icon"><use href="#i-check"/></svg></span></div>
+          </section>
+          <div class="card tip-small"><svg class="icon"><use href="#i-lock"/></svg> قائمة رحلتك خاصة ومحفوظة على جهازك فقط.</div>
+        </aside>
+      </div>
+    </main>
+    <footer class="footer">صُمّمت بكل عناية، <strong>لرحلات أهدأ وأجمل.</strong></footer>
+  </div>
+
+  <dialog id="itemDialog" aria-labelledby="dialogTitle">
+    <form id="customItemForm" class="dialog-inner">
+      <div class="dialog-heading"><div><h2 id="dialogTitle">أضف غرضًا لقائمتك</h2><p>فيه شيء خاص ما ودك تنساه؟ سجّله هنا.</p></div><button class="dialog-close" type="button" id="closeDialog" aria-label="إغلاق"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <div class="field"><label for="customName">اسم الغرض</label><input id="customName" maxlength="60" placeholder="مثال: نظارتي الطبية" required></div>
+      <div class="field"><label for="customCategory">القسم</label><select id="customCategory"><option value="custom">أغراضي الخاصة</option><option value="documents">الأوراق والمال</option><option value="electronics">الإلكترونيات</option><option value="clothes">الملابس</option><option value="care">العناية الشخصية</option><option value="health">الصحة والأدوية</option><option value="special">متطلبات الرحلة</option></select></div>
+      <div class="dialog-actions"><button class="generate-btn" type="submit"><svg class="icon"><use href="#i-plus"/></svg>أضف للقائمة</button><button class="secondary-action" type="button" id="cancelDialog">إلغاء</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const STORAGE_KEY = 'shanta-packing-v1';
+    const categories = [
+      { id: 'documents', title: 'الأوراق والمال', icon: 'i-wallet' },
+      { id: 'electronics', title: 'الإلكترونيات', icon: 'i-device' },
+      { id: 'clothes', title: 'الملابس والأحذية', icon: 'i-shirt' },
+      { id: 'care', title: 'العناية الشخصية', icon: 'i-toiletry' },
+      { id: 'health', title: 'الصحة والأدوية', icon: 'i-heart' },
+      { id: 'special', title: 'على حسب رحلتك', icon: 'i-plane' },
+      { id: 'custom', title: 'أغراضي الخاصة', icon: 'i-bag' }
+    ];
+    const tripNames = { tourism: 'سياحة', work: 'عمل', umrah: 'عمرة', winter: 'رحلة شتوية' };
+    const weatherNames = { any: 'طقس متنوع', hot: 'طقس حار', mild: 'طقس معتدل', cold: 'طقس بارد' };
+    const typeIcon = { tourism: 'i-camera', work: 'i-briefcase', umrah: 'i-mosque', winter: 'i-snow' };
+    const form = document.getElementById('tripForm');
+    const checklist = document.getElementById('checklist');
+    const searchInput = document.getElementById('searchInput');
+    const dialog = document.getElementById('itemDialog');
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    let state = loadState();
+    let activeFilter = 'all';
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (parsed && Array.isArray(parsed.items) && parsed.trip) return parsed;
+      } catch (_) {}
+      const initial = { trip: { destination: 'دبي', days: 4, type: 'tourism', weather: 'any', departure: '' }, items: [], generated: false };
+      initial.items = generateItems(initial.trip);
+      initial.generated = true;
+      return initial;
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (_) { document.getElementById('saveStatus').textContent = 'تعذّر الحفظ'; }
+    }
+    function uid() { return 'custom-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function item(id, name, category, note = '', qty = '', custom = false) { return { id, name, category, note, qty, checked: false, custom }; }
+    function generateItems(trip) {
+      const d = Math.max(1, Math.min(60, Number(trip.days) || 1));
+      const list = [];
+      const add = (...args) => list.push(item(...args));
+      add('passport', 'جواز السفر أو الهوية', 'documents', 'تحقق من الصلاحية قبل موعد الرحلة');
+      add('tickets', 'تذاكر السفر وتأكيد الحجز', 'documents', 'نسخة إلكترونية أو مطبوعة');
+      add('stay', 'تأكيد السكن والعنوان', 'documents');
+      add('cards', 'بطاقات الدفع ومبلغ نقدي', 'documents');
+      add('insurance', 'وثيقة التأمين ونسخ الأوراق', 'documents', 'احتفظ بنسخة رقمية احتياطية');
+      add('phone', 'الجوال', 'electronics');
+      add('phone-charger', 'شاحن الجوال', 'electronics');
+      add('powerbank', 'بطارية متنقلة', 'electronics', 'تأكد من متطلبات شركة الطيران', '١');
+      add('adapter', 'محول كهرباء مناسب للوجهة', 'electronics');
+      add('headphones', 'سماعات', 'electronics');
+      add('watch-charger', 'شاحن الساعة أو الأجهزة الأخرى', 'electronics');
+      add('outfits', 'ملابس يومية', 'clothes', 'اختَر قطعًا مناسبة لجدولك', `${d} ${d === 1 ? 'طقم' : 'أطقم'}`);
+      add('underwear', 'ملابس داخلية', 'clothes', '', `${Math.min(d + 1, 61)} قطع`);
+      add('socks', 'جوارب', 'clothes', '', `${Math.min(d, 60)} أزواج`);
+      add('sleepwear', 'ملابس نوم', 'clothes', '', `${Math.max(1, Math.ceil(d / 3))} ${d > 3 ? 'أطقم' : 'طقم'}`);
+      add('shoes', 'حذاء مريح للمشي', 'clothes');
+      add('bag', 'حقيبة صغيرة للاستخدام اليومي', 'clothes');
+      add('toothbrush', 'فرشاة ومعجون الأسنان', 'care');
+      add('deodorant', 'مزيل العرق', 'care');
+      add('shampoo', 'مستلزمات الاستحمام والعناية', 'care', 'عبوات سفر لتوفير المساحة');
+      add('sunscreen', 'واقي الشمس ومرطب البشرة', 'care');
+      add('personal-meds', 'أدويتك الشخصية', 'health', 'بالكمية الكافية وعبواتها الأصلية');
+      add('prescription', 'الوصفات الطبية الضرورية', 'health');
+      add('first-aid', 'مسكن ومستلزمات إسعاف أولي', 'health', 'تحقق من ملاءمتها لك قبل السفر');
+
+      if (trip.type === 'work') {
+        add('laptop', 'اللابتوب وشاحنه', 'special');
+        add('work-files', 'ملفات العرض أو العمل', 'special', 'احفظ نسخة احتياطية سحابية أو على USB');
+        add('notebook', 'دفتر وقلم', 'special');
+        add('workwear', 'ملابس رسمية مناسبة للاجتماعات', 'special');
+        add('business-cards', 'بطاقات العمل أو مستلزمات الاجتماع', 'special');
+      }
+      if (trip.type === 'tourism') {
+        add('sunglasses', 'نظارة شمسية', 'special');
+        add('camera', 'كاميرا وبطارياتها (اختياري)', 'special');
+        add('daypack', 'حقيبة خفيفة للطلعات', 'special');
+        add('swimwear', 'ملابس سباحة (إذا كانت ضمن الخطة)', 'special');
+      }
+      if (trip.type === 'umrah') {
+        add('ihram-men', 'ملابس الإحرام (للرجال)', 'special');
+        add('modest-wear', 'ملابس واسعة ومحتشمة', 'special');
+        add('unscented', 'مستلزمات عناية غير معطرة', 'special', 'للاستخدام عند الإحرام');
+        add('comfortable-sandals', 'حذاء أو صندل مريح للمشي', 'special');
+        add('prayer-items', 'سجادة صلاة ومصحف صغير (اختياري)', 'special');
+        add('waist-bag', 'حقيبة خفيفة لحفظ المستلزمات', 'special');
+      }
+      if (trip.type === 'winter' || trip.weather === 'cold') {
+        add('coat', 'معطف دافئ', 'special');
+        add('thermal', 'ملابس بطبقات دافئة', 'special', 'طبقات يسهل خلعها عند تغير الأجواء');
+        add('scarf-gloves', 'وشاح وقفازات', 'special');
+        add('winter-shoes', 'حذاء مغلق ومناسب للأجواء', 'special');
+        add('lip-balm', 'مرطب للشفاه واليدين', 'special');
+      } else if (trip.weather === 'hot') {
+        add('hat', 'قبعة أو غطاء للرأس', 'special');
+        add('light-clothes', 'ملابس خفيفة ومريحة', 'special');
+        add('water-bottle', 'قارورة ماء قابلة لإعادة الاستخدام', 'special');
+      } else if (trip.weather === 'mild') {
+        add('light-jacket', 'جاكيت خفيف للمساء', 'special');
+      }
+      if (trip.type !== 'winter' && trip.weather !== 'cold') add('umbrella', 'مظلة صغيرة (حسب توقعات الطقس)', 'special');
+      return list;
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+    }
+    function icon(name, cls = 'icon') { return `<svg class="${cls}" aria-hidden="true"><use href="#${name}"/></svg>`; }
+    function dayWord(n) { return n === 1 ? 'يوم واحد' : `${n} أيام`; }
+    function updateSummary() {
+      const trip = state.trip;
+      const done = state.items.filter(x => x.checked).length;
+      const total = state.items.length;
+      const percent = total ? Math.round(done / total * 100) : 0;
+      document.getElementById('progressText').textContent = `${done} من ${total}`;
+      document.getElementById('progressLabel').textContent = done === 1 ? 'غرض تم تجهيزه' : 'أغراض تم تجهيزها';
+      document.getElementById('progressPercent').textContent = `${percent}%`;
+      document.getElementById('progressRing').style.setProperty('--progress', `${percent}%`);
+      document.getElementById('progressRing').setAttribute('aria-label', `نسبة التجهيز ${percent} بالمئة`);
+      document.getElementById('progressTitle').textContent = percent === 100 && total ? 'يا سلام، كل شيء جاهز!' : 'قائمة رحلتك جاهزة';
+      const pills = [
+        `${icon('i-pin')}<span>${escapeHtml(trip.destination || 'وجهتك')}</span>`,
+        `${icon('i-calendar')}<span>${dayWord(Number(trip.days) || 1)}</span>`,
+        `${icon(typeIcon[trip.type] || 'i-plane')}<span>${tripNames[trip.type] || 'رحلة'}</span>`
+      ];
+      if (trip.departure) {
+        const date = new Date(`${trip.departure}T12:00:00`);
+        if (!Number.isNaN(date.getTime())) pills.push(`${icon('i-clock')}<span>${new Intl.DateTimeFormat('ar', { day:'numeric', month:'short' }).format(date)}</span>`);
+      }
+      document.getElementById('tripSummary').innerHTML = pills.map(p => `<span class="summary-pill">${p}</span>`).join('');
+      document.getElementById('countAll').textContent = total;
+      document.getElementById('countDone').textContent = done;
+      document.getElementById('countPending').textContent = total - done;
+      const pendingLabel = total - done;
+      document.getElementById('listSubheading').textContent = pendingLabel === 0 && total ? 'كفو، كل أغراضك جاهزة. رحلة سعيدة!' : 'أغراض مختارة لرحلتك، رتّبها على راحتك.';
+    }
+    function render() {
+      updateSummary();
+      const query = searchInput.value.trim().toLocaleLowerCase('ar');
+      let visibleItems = state.items.filter(x => {
+        const filterOk = activeFilter === 'all' || (activeFilter === 'done' ? x.checked : !x.checked);
+        return filterOk && (!query || `${x.name} ${x.note}`.toLocaleLowerCase('ar').includes(query));
+      });
+      const groups = categories.map(cat => ({ ...cat, items: visibleItems.filter(x => x.category === cat.id) })).filter(g => g.items.length);
+      if (!groups.length) {
+        const message = state.items.length ? 'ما لقينا أغراض تطابق بحثك' : 'قائمتك فاضية';
+        checklist.innerHTML = `<div class="card empty-state">${icon('i-search')}<strong>${message}</strong><span>${state.items.length ? 'جرّب كلمة ثانية أو غيّر التصفية.' : 'أضف أغراضك الخاصة أو جهّز قائمة جديدة.'}</span></div>`;
+        return;
+      }
+      checklist.innerHTML = groups.map(group => {
+        const completed = group.items.filter(x => x.checked).length;
+        return `<section class="card category" data-category="${group.id}">
+          <div class="category-head" role="button" tabindex="0" aria-expanded="true" aria-label="طي قسم ${escapeHtml(group.title)}">
+            <div class="category-title"><span class="category-icon">${icon(group.icon)}</span><div><h3>${escapeHtml(group.title)}</h3><span class="category-count">${group.items.length} ${group.items.length === 1 ? 'غرض' : 'أغراض'}</span></div></div>
+            <div class="category-meta"><span>${completed}/${group.items.length} مكتمل</span>${icon('i-chevron', 'collapse-icon')}</div>
+          </div>
+          <div class="item-list">${group.items.map(x => `<div class="packing-item ${x.checked ? 'done' : ''}">
+            <label class="check-wrap" aria-label="تأكيد تجهيز ${escapeHtml(x.name)}"><input type="checkbox" data-item="${escapeHtml(x.id)}" ${x.checked ? 'checked' : ''}><span class="checkmark">${icon('i-check')}</span></label>
+            <div class="item-copy"><span class="item-name">${escapeHtml(x.name)}</span>${x.note ? `<span class="item-note">${escapeHtml(x.note)}</span>` : ''}</div>
+            ${x.qty ? `<span class="item-qty">${escapeHtml(x.qty)}</span>` : ''}
+            ${x.custom ? `<button class="remove-item" type="button" data-remove="${escapeHtml(x.id)}" aria-label="حذف ${escapeHtml(x.name)}">${icon('i-trash')}</button>` : ''}
+          </div>`).join('')}</div>
+        </section>`;
+      }).join('');
+      checklist.querySelectorAll('.category-head').forEach(head => {
+        const toggle = () => { const section = head.closest('.category'); section.classList.toggle('collapsed'); head.setAttribute('aria-expanded', String(!section.classList.contains('collapsed'))); };
+        head.addEventListener('click', toggle);
+        head.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      });
+    }
+    function syncForm() {
+      document.getElementById('destination').value = state.trip.destination || '';
+      document.getElementById('days').value = state.trip.days || 1;
+      document.getElementById('tripType').value = state.trip.type || 'tourism';
+      document.getElementById('departure').value = state.trip.departure || '';
+      const radio = document.querySelector(`input[name="weather"][value="${state.trip.weather || 'any'}"]`);
+      if (radio) radio.checked = true;
+    }
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+    function collectCustom() { return state.items.filter(x => x.custom); }
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const destination = String(data.get('destination') || '').trim();
+      const days = Math.max(1, Math.min(60, Number(data.get('days')) || 1));
+      if (!destination) { document.getElementById('destination').focus(); return; }
+      const nextTrip = { destination, days, type: data.get('tripType'), weather: data.get('weather') || 'any', departure: data.get('departure') || '' };
+      const checked = new Map(state.items.filter(x => x.checked).map(x => [x.id, true]));
+      const custom = collectCustom();
+      const generated = generateItems(nextTrip);
+      generated.forEach(x => { x.checked = checked.get(x.id) || false; });
+      state = { trip: nextTrip, items: [...generated, ...custom], generated: true };
+      saveState(); render();
+      showToast('تحدّثت قائمتك على مقاس الرحلة ✨');
+      document.querySelector('.progress-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('days').addEventListener('change', e => { if (!e.target.value || Number(e.target.value) < 1) e.target.value = 1; if (Number(e.target.value) > 60) e.target.value = 60; });
+    document.getElementById('minusDay').addEventListener('click', () => { const el = document.getElementById('days'); el.value = Math.max(1, Number(el.value || 1) - 1); });
+    document.getElementById('plusDay').addEventListener('click', () => { const el = document.getElementById('days'); el.value = Math.min(60, Number(el.value || 1) + 1); });
+    checklist.addEventListener('change', e => {
+      const id = e.target.dataset.item;
+      if (!id) return;
+      const found = state.items.find(x => x.id === id);
+      if (found) { found.checked = e.target.checked; saveState(); render(); }
+    });
+    checklist.addEventListener('click', e => {
+      const button = e.target.closest('[data-remove]');
+      if (!button) return;
+      state.items = state.items.filter(x => x.id !== button.dataset.remove);
+      saveState(); render(); showToast('انحذف الغرض من قائمتك');
+    });
+    document.getElementById('filters').addEventListener('click', e => {
+      const button = e.target.closest('[data-filter]'); if (!button) return;
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(x => { const selected = x === button; x.classList.toggle('active', selected); x.setAttribute('aria-selected', String(selected)); });
+      render();
+    });
+    searchInput.addEventListener('input', render);
+    document.getElementById('addItemBtn').addEventListener('click', () => { dialog.showModal(); setTimeout(() => document.getElementById('customName').focus(), 50); });
+    function closeDialog() { dialog.close(); document.getElementById('customItemForm').reset(); }
+    document.getElementById('closeDialog').addEventListener('click', closeDialog);
+    document.getElementById('cancelDialog').addEventListener('click', closeDialog);
+    dialog.addEventListener('click', e => { if (e.target === dialog) closeDialog(); });
+    document.getElementById('customItemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('customName').value.trim();
+      const category = document.getElementById('customCategory').value;
+      if (!name) return;
+      state.items.push(item(uid(), name, category, '', '', true));
+      saveState(); render(); closeDialog(); showToast('انضاف لقائمتك');
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.items.forEach(x => { x.checked = false; });
+      saveState(); render(); showToast('تم إلغاء تحديد الأغراض');
+    });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      const lines = [`قائمة تجهيز رحلة ${state.trip.destination} — ${dayWord(Number(state.trip.days))} — ${tripNames[state.trip.type] || 'سفر'}`, ''];
+      categories.forEach(cat => {
+        const items = state.items.filter(x => x.category === cat.id);
+        if (items.length) { lines.push(cat.title); items.forEach(x => lines.push(`${x.checked ? '☑' : '☐'} ${x.name}${x.qty ? ` (${x.qty})` : ''}`)); lines.push(''); }
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        showToast('نسخنا القائمة — شاركها مع رفاقك');
+      } catch (_) {
+        const area = document.createElement('textarea'); area.value = lines.join('\n'); area.style.position = 'fixed'; area.style.opacity = '0'; document.body.appendChild(area); area.select();
+        try { document.execCommand('copy'); showToast('نسخنا القائمة — شاركها مع رفاقك'); } catch (_) { showToast('تعذر النسخ، جرّب الطباعة'); }
+        area.remove();
+      }
+    });
+    syncForm(); render(); saveState();
+  })();
+  </script>
+</body>
+</html>
