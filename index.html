@@ -95,6 +95,19 @@
     .ring { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--green) var(--progress, 0%), #edf0eb 0); position: relative; }
     .ring:before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: white; }
     .ring span { position: relative; z-index: 1; font-size: 12px; font-weight: 800; color: var(--green-dark); }
+    .category-overview { margin-top: 13px; padding: 16px 19px; box-shadow: none; }
+    .overview-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+    .overview-head strong { font-size: 11px; }
+    .overview-head span { color: var(--muted); font-size: 9px; }
+    .overview-clear { border: 0; background: transparent; color: var(--green); font-size: 10px; font-weight: 750; }
+    .overview-clear:hover { text-decoration: underline; }
+    .category-progress-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 14px; }
+    .category-progress-button { min-width: 0; border: 1px solid transparent; border-radius: 10px; padding: 6px 8px; text-align: right; background: transparent; color: var(--ink); }
+    .category-progress-button:hover, .category-progress-button[aria-pressed="true"] { border-color: #dbe8df; background: #f4f8f4; }
+    .category-progress-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 10px; font-weight: 650; }
+    .category-progress-label small { white-space: nowrap; color: var(--muted); font-size: 9px; font-weight: 500; }
+    .category-progress-track { display: block; height: 5px; overflow: hidden; border-radius: 99px; background: #edf1ed; }
+    .category-progress-track i { display: block; height: 100%; border-radius: inherit; background: #69a987; transition: width .25s ease; }
     .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 27px 2px 14px; }
     .list-heading h2 { margin: 0; font-size: 18px; }
     .list-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
@@ -229,6 +242,7 @@
       .planner-title { margin-bottom: 14px; }
       .weather-field { grid-column: 1 / -1; }
       .progress-card { padding: 17px; }
+      .category-overview { padding: 14px; }
       .progress-right { gap: 10px; }
       .ring { width: 54px; height: 54px; }
       .ring:before { inset: 5px; }
@@ -267,6 +281,7 @@
       .category-head { padding-inline: 13px; }
       .item-list { padding-inline: 13px; }
       .category-meta { gap: 7px; }
+      .category-progress-grid { grid-template-columns: 1fr; gap: 3px; }
     }
     @media print {
       body { background: white; color: #111; }
@@ -367,6 +382,11 @@
             </div>
           </div>
 
+          <section class="card category-overview" aria-label="التقدم حسب الأقسام">
+            <div class="overview-head"><div><strong>تقدمك حسب القسم</strong> <span>اضغط قسمًا لتصفية القائمة</span></div><button class="overview-clear" id="clearCategoryFilter" type="button" hidden>عرض كل الأقسام</button></div>
+            <div class="category-progress-grid" id="categoryProgress"></div>
+          </section>
+
           <div class="list-toolbar">
             <div class="list-heading"><h2>قائمة التجهيز</h2><p id="listSubheading">أغراض مختارة لرحلتك، رتّبها على راحتك.</p></div>
             <div class="toolbar-actions">
@@ -452,6 +472,7 @@
     let toastTimer;
     let state = loadState();
     let activeFilter = 'all';
+    let activeCategory = 'all';
 
     function loadState() {
       try {
@@ -572,8 +593,21 @@
       const query = searchInput.value.trim().toLocaleLowerCase('ar');
       let visibleItems = state.items.filter(x => {
         const filterOk = activeFilter === 'all' || (activeFilter === 'done' ? x.checked : !x.checked);
-        return filterOk && (!query || `${x.name} ${x.note}`.toLocaleLowerCase('ar').includes(query));
+        const categoryOk = activeCategory === 'all' || x.category === activeCategory;
+        return filterOk && categoryOk && (!query || `${x.name} ${x.note}`.toLocaleLowerCase('ar').includes(query));
       });
+      const categoryProgress = document.getElementById('categoryProgress');
+      categoryProgress.innerHTML = categories.map(cat => {
+        const items = state.items.filter(x => x.category === cat.id);
+        if (!items.length) return '';
+        const completed = items.filter(x => x.checked).length;
+        const percent = Math.round(completed / items.length * 100);
+        return `<button class="category-progress-button" type="button" data-category-filter="${cat.id}" aria-pressed="${activeCategory === cat.id}">
+          <span class="category-progress-label"><span>${escapeHtml(cat.title)}</span><small>${completed}/${items.length}</small></span>
+          <span class="category-progress-track" role="progressbar" aria-label="إنجاز ${escapeHtml(cat.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></span>
+        </button>`;
+      }).join('');
+      document.getElementById('clearCategoryFilter').hidden = activeCategory === 'all';
       const groups = categories.map(cat => ({ ...cat, items: visibleItems.filter(x => x.category === cat.id) })).filter(g => g.items.length);
       if (!groups.length) {
         const message = state.items.length ? 'ما لقينا أغراض تطابق بحثك' : 'قائمتك فاضية';
@@ -647,6 +681,13 @@
       state.items = state.items.filter(x => x.id !== button.dataset.remove);
       saveState(); render(); showToast('انحذف الغرض من قائمتك');
     });
+    document.getElementById('categoryProgress').addEventListener('click', e => {
+      const button = e.target.closest('[data-category-filter]');
+      if (!button) return;
+      activeCategory = activeCategory === button.dataset.categoryFilter ? 'all' : button.dataset.categoryFilter;
+      render();
+    });
+    document.getElementById('clearCategoryFilter').addEventListener('click', () => { activeCategory = 'all'; render(); });
     document.getElementById('filters').addEventListener('click', e => {
       const button = e.target.closest('[data-filter]'); if (!button) return;
       activeFilter = button.dataset.filter;
