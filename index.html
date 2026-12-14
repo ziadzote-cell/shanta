@@ -499,6 +499,18 @@
       .topbar { background: rgba(5,7,11,.84); }
       .hero-wrap { padding-top: 11px; }
     }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    @media (max-width: 760px) {
+      /* Safari يكبّر الصفحة تلقائيًا عند التركيز على الحقول الأصغر من 16px. */
+      input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+        font-size: 16px !important;
+        scroll-margin-block: 80px 24px;
+      }
+      .field input, .field select { height: 48px; }
+      .days-control { height: 48px; }
+      .days-control input { height: 46px; }
+      .search-input { height: 48px; }
+    }
 
   </style>
 </head>
