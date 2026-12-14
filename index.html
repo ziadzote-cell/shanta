@@ -579,7 +579,13 @@
       ];
       if (trip.departure) {
         const date = new Date(`${trip.departure}T12:00:00`);
-        if (!Number.isNaN(date.getTime())) pills.push(`${icon('i-clock')}<span>${new Intl.DateTimeFormat('ar', { day:'numeric', month:'short' }).format(date)}</span>`);
+        if (!Number.isNaN(date.getTime())) {
+          pills.push(`${icon('i-clock')}<span>${new Intl.DateTimeFormat('ar', { day:'numeric', month:'short' }).format(date)}</span>`);
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          const departureDay = new Date(`${trip.departure}T00:00:00`);
+          const daysLeft = Math.ceil((departureDay - today) / 86400000);
+          if (daysLeft >= 0) pills.push(`${icon('i-spark')}<span>${daysLeft === 0 ? 'المغادرة اليوم' : `باقي ${daysLeft} يوم`}</span>`);
+        }
       }
       document.getElementById('tripSummary').innerHTML = pills.map(p => `<span class="summary-pill">${p}</span>`).join('');
       document.getElementById('countAll').textContent = total;
@@ -662,6 +668,14 @@
       const generated = generateItems(nextTrip);
       generated.forEach(x => { x.checked = checked.get(x.id) || false; });
       state = { trip: nextTrip, items: [...generated, ...custom], generated: true };
+      activeFilter = 'all';
+      activeCategory = 'all';
+      searchInput.value = '';
+      document.querySelectorAll('.filter-btn').forEach((button, index) => {
+        const selected = index === 0;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-selected', String(selected));
+      });
       saveState(); render();
       showToast('تحدّثت قائمتك على مقاس الرحلة ✨');
       document.querySelector('.progress-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
