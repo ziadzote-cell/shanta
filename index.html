@@ -333,6 +333,9 @@
     .case-shadow { position:absolute; left:50%; bottom:37px; width:190px; height:34px; border-radius:50%; background:rgba(0,0,0,.8); filter:blur(15px); transform:translateX(-50%); }
     .case-display { position:absolute; inset:0; perspective:1000px; transform-style:preserve-3d; touch-action:pan-y; cursor:grab; outline:none; }
     .case-display:active { cursor:grabbing; }
+    .case-canvas { position:absolute; inset:0; display:none; width:100%; height:100%; touch-action:none; }
+    .case-display.three-ready .case-canvas { display:block; }
+    .case-display.three-ready .suitcase { display:none; }
     .suitcase { --case-color:rgb(0,113,227); position:absolute; left:50%; top:55%; width:188px; height:252px; margin:-126px 0 0 -94px; transform:rotateY(calc(var(--case-yaw,-12deg) + var(--case-tilt-y,0deg))) rotateX(var(--case-tilt,0deg)); transform-style:preserve-3d; transition:filter .25s; filter:drop-shadow(0 18px 20px rgba(0,0,0,.5)); }
     .case-back { position:absolute; inset:0; border-radius:30px; background:#004b98; transform:translateZ(-13px); }
     .case-side { position:absolute; top:12px; left:calc(100% - 3px); width:33px; height:calc(100% - 24px); border-radius:0 12px 12px 0; background:linear-gradient(90deg,var(--case-color),var(--case-color-dark)); transform:rotateY(90deg); transform-origin:left center; }
@@ -484,6 +487,7 @@
             <div class="case-glow" aria-hidden="true"></div>
             <div class="case-shadow" aria-hidden="true"></div>
             <div class="case-display" id="caseDisplay" role="img" tabindex="0" aria-label="شنطة سفر تفاعلية" aria-describedby="caseHint">
+              <canvas class="case-canvas" id="caseCanvas" aria-label="مجسم ثلاثي الأبعاد لشنطة سفر"></canvas>
               <div class="suitcase" id="suitcase">
                 <div class="case-tag" aria-hidden="true"><span></span><small>وجهتي</small><strong id="caseDestination">دبي</strong><em>شَنطة</em></div>
                 <div class="case-side"></div><div class="case-back"></div>
@@ -579,6 +583,7 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
   (() => {
     'use strict';
@@ -602,6 +607,9 @@
     const toastEl = document.getElementById('toast');
     let toastTimer;
     let state = loadState();
+    let case3d = null;
+    let caseTargetProgress = 0;
+    let caseDestinationText = 'وجهتك';
     let activeFilter = 'all';
     let activeCategory = 'all';
 
@@ -718,7 +726,13 @@
       bag.style.setProperty('--case-color-light', blend([32,164,255],[137,233,161]));
       bag.style.setProperty('--case-color-dark', blend([0,70,145],[18,125,52]));
       const place = String(destination || 'وجهتك').trim() || 'وجهتك';
-      tag.textContent = place.slice(0, 18);
+      caseTargetProgress = amount;
+      caseDestinationText = place.slice(0, 18);
+      if (case3d) {
+        case3d.drawTag(caseDestinationText);
+        case3d.targetProgress = amount;
+      }
+      tag.textContent = caseDestinationText;
       scene.setAttribute('aria-label', `شنطة السفر: تم تجهيز ${Math.round(amount * 100)} بالمئة، الوجهة ${place}`);
     }
     function updateSummary() {
@@ -906,14 +920,218 @@
     syncForm(); render(); saveState();
 
     const caseDisplay = document.getElementById('caseDisplay');
-    const suitcase = document.getElementById('suitcase');
-    let caseYaw = -12;
+    const canvas = document.getElementById('caseCanvas');
+    const fallbackSuitcase = document.getElementById('suitcase');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let caseYaw = -.42;
     let caseDrag = null;
+    let hoverX = 0, hoverY = 0, hopAt = -10000;
+
+    function drawTagTexture(ctx, texture, text) {
+      ctx.clearRect(0, 0, 256, 384);
+      ctx.fillStyle = '#f7f7f8';
+      ctx.beginPath();
+      ctx.roundRect(12, 8, 232, 368, 24);
+      ctx.fill();
+      ctx.fillStyle = '#087be8';
+      ctx.beginPath();
+      ctx.roundRect(12, 8, 232, 92, 22);
+      ctx.fill();
+      ctx.fillRect(12, 67, 232, 34);
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(128, 42, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.direction = 'rtl';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#777b83';
+      ctx.font = '500 27px -apple-system,Tahoma,sans-serif';
+      ctx.fillText('وجهتي', 128, 151);
+      let size = 43;
+      do {
+        ctx.font = '700 ' + size + 'px -apple-system,Tahoma,sans-serif';
+        size -= 2;
+      } while (ctx.measureText(text).width > 204 && size > 16);
+      ctx.fillStyle = '#17181b';
+      ctx.fillText(text, 128, 228, 208);
+      ctx.fillStyle = '#8f9299';
+      ctx.font = '500 23px -apple-system,Tahoma,sans-serif';
+      ctx.fillText('شَنطة', 128, 336);
+      texture.needsUpdate = true;
+    }
+
+    function initThreeSuitcase() {
+      if (!window.THREE) return;
+      try {
+        const THREE = window.THREE;
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+        if (THREE.ACESFilmicToneMapping) {
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.15;
+        }
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(31, 1, .1, 60);
+        camera.position.set(0, .48, 12.2);
+        camera.lookAt(0, .12, 0);
+
+        scene.add(new THREE.HemisphereLight(0xddeeff, 0x142033, 1.15));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+        keyLight.position.set(4, 6, 8); scene.add(keyLight);
+        const rimLight = new THREE.PointLight(0x168aff, 18, 24);
+        rimLight.position.set(-5, 1, -3); scene.add(rimLight);
+        const fillLight = new THREE.PointLight(0x77c9ff, 7, 18);
+        fillLight.position.set(2, -1, 6); scene.add(fillLight);
+
+        const group = new THREE.Group();
+        scene.add(group);
+        const blue = new THREE.Color(0x087be8);
+        const green = new THREE.Color(0x35d47b);
+        const blended = new THREE.Color();
+        const bodyMaterial = new THREE.MeshPhysicalMaterial({
+          color: blue, metalness: .22, roughness: .27, clearcoat: .65, clearcoatRoughness: .24
+        });
+        const trimMaterial = new THREE.MeshStandardMaterial({ color: 0x0754a2, metalness: .4, roughness: .34 });
+        const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x17191e, metalness: .62, roughness: .3 });
+        const ridgeMaterial = new THREE.MeshStandardMaterial({ color: 0x064a91, metalness: .35, roughness: .31 });
+        const addBox = (w, h, d, mat, x, y, z, parent = group, bevel = 0) => {
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          mesh.position.set(x, y, z);
+          parent.add(mesh);
+          return mesh;
+        };
+
+        // Rounded hard-shell body, extruded in depth to read as a real suitcase from every angle.
+        const halfW = 1.52, halfH = 2.08, radius = .36;
+        const shape = new THREE.Shape();
+        shape.moveTo(-halfW + radius, -halfH);
+        shape.lineTo(halfW - radius, -halfH);
+        shape.quadraticCurveTo(halfW, -halfH, halfW, -halfH + radius);
+        shape.lineTo(halfW, halfH - radius);
+        shape.quadraticCurveTo(halfW, halfH, halfW - radius, halfH);
+        shape.lineTo(-halfW + radius, halfH);
+        shape.quadraticCurveTo(-halfW, halfH, -halfW, halfH - radius);
+        shape.lineTo(-halfW, -halfH + radius);
+        shape.quadraticCurveTo(-halfW, -halfH, -halfW + radius, -halfH);
+        const shellGeometry = new THREE.ExtrudeGeometry(shape, {
+          depth: .9, bevelEnabled: true, bevelThickness: .14, bevelSize: .12, bevelSegments: 5, curveSegments: 16
+        });
+        shellGeometry.translate(0, 0, -.45);
+        group.add(new THREE.Mesh(shellGeometry, bodyMaterial));
+
+        // Front ribs and the reinforced side edge make depth visible while the case rotates.
+        [-.94, -.32, .32, .94].forEach(x => {
+          const rib = addBox(.1, 3.43, .055, ridgeMaterial, x, 0, .525);
+          rib.material = ridgeMaterial;
+        });
+        const sideSpine = addBox(.045, 3.75, .055, trimMaterial, -1.38, 0, .48);
+        sideSpine.material = trimMaterial;
+        addBox(.12, .16, .28, darkMaterial, 0, 2.13, 0);
+        [-.58, .58].forEach(x => {
+          const rail = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .78, 16), darkMaterial);
+          rail.position.set(x, 2.48, 0); group.add(rail);
+        });
+        addBox(1.42, .16, .3, darkMaterial, 0, 2.91, 0);
+        [-1, 1].forEach(x => [-.25, .25].forEach(z => {
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .15, 24), darkMaterial);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(x * 1.08, -2.28, z);
+          group.add(wheel);
+          const axle = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .18, 16), trimMaterial);
+          axle.rotation.z = Math.PI / 2;
+          axle.position.set(x * 1.08, -2.28, z);
+          group.add(axle);
+        }));
+
+        // A small zipper pull and latch add scale cues.
+        const latch = addBox(.22, .34, .07, darkMaterial, .92, .3, .52);
+        latch.rotation.z = -.12;
+
+        const tagCanvas = document.createElement('canvas');
+        tagCanvas.width = 256; tagCanvas.height = 384;
+        const tagContext = tagCanvas.getContext('2d');
+        const tagTexture = new THREE.CanvasTexture(tagCanvas);
+        if (THREE.sRGBEncoding) tagTexture.encoding = THREE.sRGBEncoding;
+        const tagGroup = new THREE.Group();
+        tagGroup.position.set(-1.88, 1.18, .62);
+        group.add(tagGroup);
+        const tag = new THREE.Mesh(
+          new THREE.PlaneGeometry(.92, 1.38),
+          new THREE.MeshStandardMaterial({ map: tagTexture, transparent: true, side: THREE.DoubleSide, roughness: .7 })
+        );
+        tag.position.y = -.67;
+        tagGroup.add(tag);
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .62, 8), darkMaterial);
+        cord.position.set(.32, .12, 0); cord.rotation.z = -.72; tagGroup.add(cord);
+
+        // Soft ground shadow under the floating model.
+        const shadow = new THREE.Mesh(
+          new THREE.CircleGeometry(2.15, 48),
+          new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .25 })
+        );
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.scale.set(1, .34, 1);
+        shadow.position.y = -2.85;
+        scene.add(shadow);
+
+        const resize = () => {
+          const rect = caseDisplay.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          renderer.setSize(rect.width, rect.height, false);
+          camera.aspect = rect.width / rect.height;
+          camera.updateProjectionMatrix();
+        };
+        const resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(caseDisplay);
+        resize();
+
+        let visible = true;
+        const intersection = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; });
+        intersection.observe(caseDisplay);
+        let progress = caseTargetProgress;
+        const drawTag = text => drawTagTexture(tagContext, tagTexture, text);
+        drawTag(caseDestinationText);
+        case3d = { renderer, scene, camera, group, bodyMaterial, ridgeMaterial, blue, green, blended, shadow, tagGroup, drawTag, targetProgress: caseTargetProgress, resizeObserver, intersection };
+        caseDisplay.classList.add('three-ready');
+
+        const reduced = reducedMotion;
+        let lastTime = 0;
+        const frame = time => {
+          requestAnimationFrame(frame);
+          if (!visible) return;
+          const delta = Math.min(34, time - (lastTime || time));
+          lastTime = time;
+          const model = case3d;
+          if (!caseDrag && !reduced) caseYaw += delta * .00065;
+          progress += (model.targetProgress - progress) * .055;
+          model.blended.copy(model.blue).lerp(model.green, progress);
+          model.bodyMaterial.color.copy(model.blended);
+          model.ridgeMaterial.color.copy(model.blended).multiplyScalar(.46);
+          model.group.rotation.y = caseYaw + hoverX * .32;
+          model.group.rotation.x = hoverY * .14;
+          const hopProgress = Math.max(0, 1 - (time - hopAt) / 560);
+          const hopOffset = hopProgress > 0 ? Math.sin((1 - hopProgress) * Math.PI) * .54 : 0;
+          model.group.position.y = -.06 + hopOffset + Math.sin(time * .0012) * (reduced ? 0 : .045);
+          model.tagGroup.rotation.z = Math.sin(time * .0015) * (reduced ? 0 : .11);
+          model.shadow.scale.set(1 - hopOffset * .32, .34 - hopOffset * .1, 1);
+          model.renderer.render(model.scene, model.camera);
+        };
+        requestAnimationFrame(frame);
+      } catch (_) {
+        caseDisplay.classList.remove('three-ready');
+        case3d = null;
+      }
+    }
+
     const hopSuitcase = () => {
-      caseDisplay.classList.remove('hop');
-      void caseDisplay.offsetWidth;
-      caseDisplay.classList.add('hop');
-      window.setTimeout(() => caseDisplay.classList.remove('hop'), 520);
+      if (case3d) {
+        hopAt = performance.now();
+      } else {
+        caseDisplay.classList.remove('hop');
+        void caseDisplay.offsetWidth;
+        caseDisplay.classList.add('hop');
+        window.setTimeout(() => caseDisplay.classList.remove('hop'), 520);
+      }
     };
     caseDisplay.addEventListener('pointerdown', event => {
       if (event.button !== undefined && event.button !== 0) return;
@@ -922,36 +1140,42 @@
     });
     caseDisplay.addEventListener('pointermove', event => {
       const rect = caseDisplay.getBoundingClientRect();
-      const tiltX = ((event.clientY - rect.top) / rect.height - .5) * -7;
-      const tiltY = ((event.clientX - rect.left) / rect.width - .5) * 5;
+      hoverX = (event.clientX - rect.left) / rect.width - .5;
+      hoverY = (event.clientY - rect.top) / rect.height - .5;
       if (caseDrag) {
         const dx = event.clientX - caseDrag.x;
         if (Math.abs(dx) > 3 || Math.abs(event.clientY - caseDrag.y) > 7) caseDrag.moved = true;
-        caseYaw = caseDrag.yaw + dx * .7;
-        suitcase.style.setProperty('--case-yaw', `${caseYaw}deg`);
-      } else if (event.pointerType === 'mouse') {
-        suitcase.style.setProperty('--case-tilt', `${tiltX}deg`);
-        suitcase.style.setProperty('--case-tilt-y', `${tiltY}deg`);
+        caseYaw = caseDrag.yaw + dx * .012;
+        if (!case3d) fallbackSuitcase.style.setProperty('--case-yaw', `${caseYaw * 57.3}deg`);
+      } else if (!case3d && event.pointerType === 'mouse') {
+        fallbackSuitcase.style.setProperty('--case-tilt', `${-hoverY * 7}deg`);
+        fallbackSuitcase.style.setProperty('--case-tilt-y', `${hoverX * 5}deg`);
       }
     });
     const endCaseDrag = () => {
       if (!caseDrag) return;
       if (!caseDrag.moved) hopSuitcase();
       caseDrag = null;
-      suitcase.style.setProperty('--case-tilt', '0deg');
-      suitcase.style.setProperty('--case-tilt-y', '0deg');
+      if (!case3d) {
+        fallbackSuitcase.style.setProperty('--case-tilt', '0deg');
+        fallbackSuitcase.style.setProperty('--case-tilt-y', '0deg');
+      }
     };
     caseDisplay.addEventListener('pointerup', endCaseDrag);
     caseDisplay.addEventListener('pointercancel', endCaseDrag);
     caseDisplay.addEventListener('pointerleave', () => {
       if (!caseDrag) {
-        suitcase.style.setProperty('--case-tilt', '0deg');
-        suitcase.style.setProperty('--case-tilt-y', '0deg');
+        hoverX = 0; hoverY = 0;
+        if (!case3d) {
+          fallbackSuitcase.style.setProperty('--case-tilt', '0deg');
+          fallbackSuitcase.style.setProperty('--case-tilt-y', '0deg');
+        }
       }
     });
     caseDisplay.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); hopSuitcase(); }
     });
+    initThreeSuitcase();
   })();
   </script>
 </body>
