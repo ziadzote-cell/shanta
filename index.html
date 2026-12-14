@@ -2,8 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="شنطة">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <meta name="description" content="شنطة — قائمة تجهيز سفر ذكية تناسب وجهتك وأيام رحلتك ونوعها.">
   <title>شنطة — رحلتك تبدأ بتجهيز مرتب</title>
   <style>
@@ -295,7 +302,7 @@
       .packing-item.done .item-name { text-decoration: line-through; }
       .checkmark { border: 1px solid #777; }
     }
-  
+
     /* واجهة شَنطة الداكنة والشنطة التفاعلية: تعمل دون مكتبات خارجية */
     :root {
       color-scheme: dark;
@@ -426,6 +433,71 @@
       body,main { color:#111; background:#fff; }
       .card { color:#111; border:1px solid #ddd; background:#fff; }
       .ring:before { background:#fff; }
+    }
+
+    /* واجهة تطبيق متوازنة للشاشة الصغيرة والشاشة الرئيسية */
+    html { min-height: 100%; background: #05070b; }
+    body { min-height: 100vh; min-height: 100svh; overflow-x: clip; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      height: auto; min-height: calc(64px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+      backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+    }
+    .hero-wrap { padding: 14px 16px 0; }
+    .hero {
+      width: min(100%, 1100px); min-height: 0; margin: 0 auto; padding: 38px 20px 8px;
+      border: 1px solid rgba(255,255,255,.075); border-radius: 30px;
+      background: radial-gradient(ellipse at 50% 100%,rgba(0,113,227,.22),transparent 58%),linear-gradient(155deg,#0b1119,#05070b 68%);
+    }
+    .hero-copy { width: 100%; }
+    h1 { margin: 10px auto 9px; font-size: clamp(36px, 8.3vw, 66px); line-height: 1.18; letter-spacing: -1.1px; }
+    .hero-copy p { max-width: 500px; font-size: 14px; line-height: 1.75; }
+    .hero-note { margin-top: 12px; font-size: 11px; }
+    .hero-art { width: min(390px, 94vw); height: clamp(225px, 34svh, 330px); margin: 2px auto 0; }
+    .suitcase-stage { overflow: visible; }
+    .case-display { overflow: hidden; touch-action: pan-y; }
+    .case-tag { animation: none; }
+    .case-tag strong { max-width: 100%; font-size: 14px; }
+    .case-hint { bottom: 0; }
+    main { padding: 24px max(16px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+    .footer { padding-bottom: env(safe-area-inset-bottom); }
+    @media (min-width: 900px) {
+      .hero { min-height: 440px; padding: 45px 6vw; flex-direction: row; gap: 30px; }
+      .hero-copy { max-width: 600px; text-align: right; }
+      h1 { margin-right: 0; margin-left: auto; font-size: clamp(54px,6vw,82px); }
+      .hero-copy p { margin-right: 0; margin-left: auto; }
+      .hero-note { justify-content: flex-start; }
+      .hero-art { width: min(430px,40vw); height: 390px; flex: 0 0 auto; }
+    }
+    @media (max-width: 760px) {
+      .topbar { min-height: calc(58px + env(safe-area-inset-top)); padding-inline: max(14px, env(safe-area-inset-left)); }
+      .top-actions { gap: 7px; }
+      .saved-state { font-size: 10px; }
+      .top-button { min-height: 36px; padding-inline: 10px; }
+      .hero-wrap { padding: 10px 10px 0; }
+      .hero { padding: 30px 16px 7px; border-radius: 25px; }
+      .hero-art { width: min(380px, 98vw); height: clamp(210px, 31svh, 280px); }
+      .hero-copy p { font-size: 13px; }
+      main { padding-top: 20px; }
+    }
+    @media (max-width: 440px) {
+      .brand-name { font-size: 18px; }
+      .brand-sub { font-size: 9px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .saved-state { gap: 5px; font-size: 9px; }
+      .top-button { gap: 5px; min-height: 34px; padding-inline: 8px; font-size: 10px; }
+      .top-button .icon { width: 15px; height: 15px; }
+      .hero { padding-top: 26px; }
+      h1 { font-size: clamp(34px, 9vw, 42px); }
+      .hero-art { height: clamp(205px, 29svh, 245px); }
+      .case-hint { font-size: 9px; }
+      main { padding-inline: 12px; }
+    }
+    @media (display-mode: standalone) {
+      body { padding-top: 0; }
+      .topbar { background: rgba(5,7,11,.84); }
+      .hero-wrap { padding-top: 11px; }
     }
 
   </style>
@@ -731,6 +803,7 @@
       if (case3d) {
         case3d.drawTag(caseDestinationText);
         case3d.targetProgress = amount;
+        case3d.requestRender();
       }
       tag.textContent = caseDestinationText;
       scene.setAttribute('aria-label', `شنطة السفر: تم تجهيز ${Math.round(amount * 100)} بالمئة، الوجهة ${place}`);
@@ -922,39 +995,50 @@
     const caseDisplay = document.getElementById('caseDisplay');
     const canvas = document.getElementById('caseCanvas');
     const fallbackSuitcase = document.getElementById('suitcase');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let caseYaw = -.25;
     let caseDrag = null;
-    let hoverX = 0, hoverY = 0, hopAt = -10000;
+    let hopAt = -10000;
 
     function drawTagTexture(ctx, texture, text) {
-      ctx.clearRect(0, 0, 256, 384);
+      const roundedRect = (x, y, width, height, radius) => {
+        const r = Math.min(radius, width / 2, height / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + width - r, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+        ctx.lineTo(x + width, y + height - r);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+        ctx.lineTo(x + r, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      };
+      ctx.clearRect(0, 0, 384, 512);
       ctx.fillStyle = '#f7f7f8';
-      ctx.beginPath();
-      ctx.roundRect(12, 8, 232, 368, 24);
+      roundedRect(12, 8, 360, 496, 34);
       ctx.fill();
       ctx.fillStyle = '#087be8';
-      ctx.beginPath();
-      ctx.roundRect(12, 8, 232, 92, 22);
+      roundedRect(12, 8, 360, 116, 30);
       ctx.fill();
-      ctx.fillRect(12, 67, 232, 34);
+      ctx.fillRect(12, 84, 360, 40);
       ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(128, 42, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(192, 54, 13, 0, Math.PI * 2); ctx.fill();
       ctx.direction = 'rtl';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#777b83';
-      ctx.font = '500 27px -apple-system,Tahoma,sans-serif';
-      ctx.fillText('وجهتي', 128, 151);
-      let size = 43;
+      ctx.font = '500 34px -apple-system,BlinkMacSystemFont,Tahoma,sans-serif';
+      ctx.fillText('وجهتي', 192, 204);
+      let size = 64;
       do {
-        ctx.font = '700 ' + size + 'px -apple-system,Tahoma,sans-serif';
+        ctx.font = '700 ' + size + 'px -apple-system,BlinkMacSystemFont,Tahoma,sans-serif';
         size -= 2;
-      } while (ctx.measureText(text).width > 204 && size > 16);
+      } while (ctx.measureText(text).width > 320 && size > 24);
       ctx.fillStyle = '#17181b';
-      ctx.fillText(text, 128, 228, 208);
+      ctx.fillText(text, 192, 300, 324);
       ctx.fillStyle = '#8f9299';
-      ctx.font = '500 23px -apple-system,Tahoma,sans-serif';
-      ctx.fillText('شَنطة', 128, 336);
+      ctx.font = '500 26px -apple-system,BlinkMacSystemFont,Tahoma,sans-serif';
+      ctx.fillText('شَنطة', 192, 464);
       texture.needsUpdate = true;
     }
 
@@ -963,7 +1047,7 @@
       try {
         const THREE = window.THREE;
         const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         if ('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
         if (THREE.ACESFilmicToneMapping) {
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1048,15 +1132,15 @@
         latch.rotation.z = -.12;
 
         const tagCanvas = document.createElement('canvas');
-        tagCanvas.width = 256; tagCanvas.height = 384;
+        tagCanvas.width = 384; tagCanvas.height = 512;
         const tagContext = tagCanvas.getContext('2d');
         const tagTexture = new THREE.CanvasTexture(tagCanvas);
         if (THREE.sRGBEncoding) tagTexture.encoding = THREE.sRGBEncoding;
         const tagGroup = new THREE.Group();
-        tagGroup.position.set(-1.88, 1.18, .62);
+        tagGroup.position.set(-1.28, 1.22, .72);
         group.add(tagGroup);
         const tag = new THREE.Mesh(
-          new THREE.PlaneGeometry(.92, 1.38),
+          new THREE.PlaneGeometry(1.4, 1.87),
           new THREE.MeshStandardMaterial({ map: tagTexture, transparent: true, side: THREE.DoubleSide, roughness: .7 })
         );
         tag.position.y = -.67;
@@ -1080,43 +1164,57 @@
           renderer.setSize(rect.width, rect.height, false);
           camera.aspect = rect.width / rect.height;
           camera.updateProjectionMatrix();
+          if (case3d && case3d.requestRender) case3d.requestRender();
         };
         const resizeObserver = new ResizeObserver(resize);
         resizeObserver.observe(caseDisplay);
         resize();
 
         let visible = true;
-        const intersection = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; });
+        let animationFrame = 0;
+        let lastTime = 0;
+        const intersection = new IntersectionObserver(entries => {
+          visible = entries[0].isIntersecting;
+          if (visible) requestSceneFrame();
+          else if (animationFrame) { cancelAnimationFrame(animationFrame); animationFrame = 0; }
+        });
         intersection.observe(caseDisplay);
         let progress = caseTargetProgress;
         const drawTag = text => drawTagTexture(tagContext, tagTexture, text);
         drawTag(caseDestinationText);
-        case3d = { renderer, scene, camera, group, bodyMaterial, ridgeMaterial, blue, green, blended, shadow, tagGroup, drawTag, targetProgress: caseTargetProgress, resizeObserver, intersection };
+        const model = { renderer, scene, camera, group, bodyMaterial, ridgeMaterial, blue, green, blended, shadow, tagGroup, drawTag, targetProgress: caseTargetProgress, resizeObserver, intersection };
+        case3d = model;
         caseDisplay.classList.add('three-ready');
 
-        const reduced = reducedMotion;
-        let lastTime = 0;
         const frame = time => {
-          requestAnimationFrame(frame);
-          if (!visible) return;
-          const delta = Math.min(34, time - (lastTime || time));
+          animationFrame = 0;
+          if (!visible || document.hidden) return;
+          const delta = Math.min(50, time - (lastTime || time));
           lastTime = time;
-          const model = case3d;
-          if (!caseDrag && !reduced) caseYaw += delta * .00009;
-          progress += (model.targetProgress - progress) * .055;
+          progress += (model.targetProgress - progress) * Math.min(.24, Math.max(.08, delta / 180));
+          if (Math.abs(model.targetProgress - progress) < .003) progress = model.targetProgress;
           model.blended.copy(model.blue).lerp(model.green, progress);
           model.bodyMaterial.color.copy(model.blended);
           model.ridgeMaterial.color.copy(model.blended).multiplyScalar(.46);
-          model.group.rotation.y = caseYaw + hoverX * .32;
-          model.group.rotation.x = hoverY * .14;
+          model.group.rotation.y = caseYaw;
+          model.group.rotation.x = 0;
           const hopProgress = Math.max(0, 1 - (time - hopAt) / 560);
           const hopOffset = hopProgress > 0 ? Math.sin((1 - hopProgress) * Math.PI) * .54 : 0;
-          model.group.position.y = -.06 + hopOffset + Math.sin(time * .0012) * (reduced ? 0 : .045);
-          model.tagGroup.rotation.z = Math.sin(time * .0015) * (reduced ? 0 : .11);
+          model.group.position.y = -.06 + hopOffset;
+          model.tagGroup.rotation.z = 0;
           model.shadow.scale.set(1 - hopOffset * .32, .34 - hopOffset * .1, 1);
           model.renderer.render(model.scene, model.camera);
+          if (Math.abs(model.targetProgress - progress) >= .003 || hopProgress > 0) requestSceneFrame();
         };
-        requestAnimationFrame(frame);
+        function requestSceneFrame() {
+          if (!animationFrame && visible && !document.hidden) animationFrame = requestAnimationFrame(frame);
+        }
+        model.requestRender = requestSceneFrame;
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && animationFrame) { cancelAnimationFrame(animationFrame); animationFrame = 0; }
+          else requestSceneFrame();
+        });
+        requestSceneFrame();
       } catch (_) {
         caseDisplay.classList.remove('three-ready');
         case3d = null;
@@ -1126,6 +1224,7 @@
     const hopSuitcase = () => {
       if (case3d) {
         hopAt = performance.now();
+        case3d.requestRender();
       } else {
         caseDisplay.classList.remove('hop');
         void caseDisplay.offsetWidth;
@@ -1139,39 +1238,21 @@
       caseDisplay.setPointerCapture(event.pointerId);
     });
     caseDisplay.addEventListener('pointermove', event => {
-      const rect = caseDisplay.getBoundingClientRect();
-      hoverX = (event.clientX - rect.left) / rect.width - .5;
-      hoverY = (event.clientY - rect.top) / rect.height - .5;
       if (caseDrag) {
         const dx = event.clientX - caseDrag.x;
         if (Math.abs(dx) > 3 || Math.abs(event.clientY - caseDrag.y) > 7) caseDrag.moved = true;
-        caseYaw = caseDrag.yaw + dx * .012;
+        caseYaw = caseDrag.yaw + dx * .007;
         if (!case3d) fallbackSuitcase.style.setProperty('--case-yaw', `${caseYaw * 57.3}deg`);
-      } else if (!case3d && event.pointerType === 'mouse') {
-        fallbackSuitcase.style.setProperty('--case-tilt', `${-hoverY * 7}deg`);
-        fallbackSuitcase.style.setProperty('--case-tilt-y', `${hoverX * 5}deg`);
+        else case3d.requestRender();
       }
     });
     const endCaseDrag = () => {
       if (!caseDrag) return;
       if (!caseDrag.moved) hopSuitcase();
       caseDrag = null;
-      if (!case3d) {
-        fallbackSuitcase.style.setProperty('--case-tilt', '0deg');
-        fallbackSuitcase.style.setProperty('--case-tilt-y', '0deg');
-      }
     };
     caseDisplay.addEventListener('pointerup', endCaseDrag);
     caseDisplay.addEventListener('pointercancel', endCaseDrag);
-    caseDisplay.addEventListener('pointerleave', () => {
-      if (!caseDrag) {
-        hoverX = 0; hoverY = 0;
-        if (!case3d) {
-          fallbackSuitcase.style.setProperty('--case-tilt', '0deg');
-          fallbackSuitcase.style.setProperty('--case-tilt-y', '0deg');
-        }
-      }
-    });
     caseDisplay.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); hopSuitcase(); }
     });
