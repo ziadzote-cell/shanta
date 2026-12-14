@@ -92,7 +92,8 @@
     .progress-copy { min-width: 105px; text-align: left; }
     .progress-copy strong { display: block; font-size: 16px; }
     .progress-copy span { color: var(--muted); font-size: 10px; }
-    .ring { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--green) var(--progress, 0%), #edf0eb 0); position: relative; }
+    @property --progress { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+    .ring { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--green) var(--progress, 0%), #edf0eb 0); position: relative; transition: --progress .7s ease; }
     .ring:before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: white; }
     .ring span { position: relative; z-index: 1; font-size: 12px; font-weight: 800; color: var(--green-dark); }
     .category-overview { margin-top: 13px; padding: 16px 19px; box-shadow: none; }
@@ -343,7 +344,7 @@
     .case-handle i { position:absolute; top:11px; left:0; width:74px; height:10px; border-radius:5px; background:linear-gradient(#34373e,#15171a); box-shadow:0 3px 6px #0009; }
     .case-wheels { position:absolute; left:19px; right:19px; bottom:-12px; display:flex; justify-content:space-between; transform:translateZ(3px); }
     .case-wheels i { width:17px; height:23px; border-radius:5px 5px 8px 8px; background:linear-gradient(90deg,#111318,#393b42,#111318); box-shadow:0 3px 5px #000a; }
-    .case-tag { position:absolute; z-index:4; left:calc(50% - 167px); top:54%; display:flex; flex-direction:column; align-items:center; width:76px; min-height:122px; padding:26px 6px 8px; border-radius:4px 4px 10px 10px; color:#16171a; background:linear-gradient(#fff,#f0f0f1); box-shadow:0 8px 14px #0007; transform:translateY(-10%) rotate(-7deg) translateZ(50px); }
+    .case-tag { position:absolute; z-index:4; left:-76px; top:39%; display:flex; flex-direction:column; align-items:center; width:76px; min-height:122px; padding:26px 6px 8px; border-radius:4px 4px 10px 10px; color:#16171a; background:linear-gradient(#fff,#f0f0f1); box-shadow:0 8px 14px #0007; transform-origin:top center; transform:translateY(-10%) rotate(-7deg) translateZ(50px); animation:case-tag-sway 3.4s ease-in-out infinite; }
     .case-tag:before { position:absolute; top:-1px; left:0; right:0; height:25px; content:""; background:#087be8; border-radius:4px 4px 0 0; }
     .case-tag:after { position:absolute; top:6px; left:50%; width:7px; height:7px; content:""; border-radius:50%; background:#fff; transform:translateX(-50%); }
     .case-tag span { position:absolute; top:-10px; right:5px; width:1px; height:18px; background:#888; transform:rotate(-25deg); }
@@ -351,6 +352,7 @@
     .case-tag strong { max-width:100%; overflow:hidden; color:#111; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
     .case-tag em { margin-top:auto; color:#9b9da2; font-size:9px; font-style:normal; }
     .case-hint { position:absolute; right:0; bottom:4px; left:0; color:#8d929b; font-size:10px; text-align:center; pointer-events:none; }
+    @keyframes case-tag-sway { 0%,100% { transform:translateY(-10%) rotate(-7deg) translateZ(50px); } 50% { transform:translateY(-10%) rotate(-1deg) translateZ(50px); } }
     .case-display.hop .suitcase { animation: suitcase-hop .48s cubic-bezier(.2,.8,.3,1); }
     @keyframes suitcase-hop { 0%,100% { translate:0 0; } 42% { translate:0 -26px; } }
     main { background:#000; }
@@ -409,11 +411,12 @@
       .case-face { padding:32px 19px 24px; border-radius:25px; }
       .case-face i { width:7px; }
       .case-handle { transform:scale(.85) translateZ(2px); transform-origin:bottom center; }
-      .case-tag { left:calc(50% - 136px); width:65px; min-height:108px; }
+      .case-tag { left:-64px; width:65px; min-height:108px; }
     }
     @media (prefers-reduced-motion:reduce) {
       .case-display.hop .suitcase { animation:none; }
       .suitcase,.case-face,.case-tag { transition:none!important; }
+      .case-tag { animation:none!important; }
     }
     @media print {
       :root { color-scheme:light; --ink:#111; --muted:#555; --line:#ddd; --paper:#fff; --canvas:#fff; }
@@ -481,8 +484,8 @@
             <div class="case-glow" aria-hidden="true"></div>
             <div class="case-shadow" aria-hidden="true"></div>
             <div class="case-display" id="caseDisplay" role="img" tabindex="0" aria-label="شنطة سفر تفاعلية" aria-describedby="caseHint">
-              <div class="case-tag" aria-hidden="true"><span></span><small>وجهتي</small><strong id="caseDestination">دبي</strong><em>شَنطة</em></div>
               <div class="suitcase" id="suitcase">
+                <div class="case-tag" aria-hidden="true"><span></span><small>وجهتي</small><strong id="caseDestination">دبي</strong><em>شَنطة</em></div>
                 <div class="case-side"></div><div class="case-back"></div>
                 <div class="case-face"><i></i><i></i><i></i><i></i></div>
                 <div class="case-handle"><b></b><b></b><i></i></div>
@@ -605,7 +608,21 @@
     function loadState() {
       try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        if (parsed && Array.isArray(parsed.items) && parsed.trip) return parsed;
+        if (parsed && Array.isArray(parsed.items) && parsed.trip) {
+          const trip = {
+            destination: String(parsed.trip.destination || 'دبي'),
+            days: Math.max(1, Math.min(60, Number(parsed.trip.days) || 1)),
+            type: Object.prototype.hasOwnProperty.call(tripNames, parsed.trip.type) ? parsed.trip.type : 'tourism',
+            weather: ['any','hot','mild','cold'].includes(parsed.trip.weather) ? parsed.trip.weather : 'any',
+            departure: String(parsed.trip.departure || '')
+          };
+          const checked = new Map(parsed.items.filter(x => x && x.checked).map(x => [x.id, true]));
+          const generated = generateItems(trip);
+          generated.forEach(x => { x.checked = checked.get(x.id) || false; });
+          const custom = parsed.items.filter(x => x && x.custom && typeof x.name === 'string')
+            .map(x => ({ ...x, category: categories.some(cat => cat.id === x.category) ? x.category : 'custom' }));
+          return { ...parsed, trip, items: [...generated, ...custom], generated: true };
+        }
       } catch (_) {}
       const initial = { trip: { destination: 'دبي', days: 4, type: 'tourism', weather: 'any', departure: '' }, items: [], generated: false };
       initial.items = generateItems(initial.trip);
@@ -715,7 +732,7 @@
       document.getElementById('progressRing').style.setProperty('--progress', `${percent}%`);
       document.getElementById('progressRing').setAttribute('aria-label', `نسبة التجهيز ${percent} بالمئة`);
       updateSuitcase(total ? done / total : 0, trip.destination);
-      document.getElementById('progressTitle').textContent = percent === 100 && total ? 'يا سلام، كل شيء جاهز!' : (trip.destination ? `قائمة رحلتك إلى ${trip.destination}` : 'قائمة رحلتك جاهزة');
+      document.getElementById('progressTitle').textContent = percent === 100 && total ? 'جاهز للإقلاع!' : (trip.destination ? `قائمة رحلتك إلى ${trip.destination}` : 'قائمة رحلتك جاهزة');
       const pills = [
         `${icon('i-pin')}<span>${escapeHtml(trip.destination || 'وجهتك')}</span>`,
         `${icon('i-calendar')}<span>${dayWord(Number(trip.days) || 1)}</span>`,
