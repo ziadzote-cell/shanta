@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5f0">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="شنطة — قائمة تجهيز سفر ذكية تناسب وجهتك وأيام رحلتك ونوعها.">
   <title>شنطة — رحلتك تبدأ بتجهيز مرتب</title>
   <style>
@@ -294,6 +294,134 @@
       .packing-item.done .item-name { text-decoration: line-through; }
       .checkmark { border: 1px solid #777; }
     }
+  
+    /* واجهة شَنطة الداكنة والشنطة التفاعلية: تعمل دون مكتبات خارجية */
+    :root {
+      color-scheme: dark;
+      --ink: #f5f5f7;
+      --muted: #a1a1a6;
+      --line: #343438;
+      --paper: #171719;
+      --canvas: #000;
+      --green: #2997ff;
+      --green-dark: #071626;
+      --mint: #102943;
+      --orange: #2997ff;
+      --orange-pale: #0f2a44;
+      --shadow: none;
+    }
+    body { background: #000; color: var(--ink); }
+    .topbar { background: rgba(0,0,0,.78); border-color: #252529; }
+    .brand-mark { background: linear-gradient(145deg,#42adff,#0874df); }
+    .saved-state { color: #a1a1a6; }
+    .saved-dot { background: #30d158; }
+    .top-button,.soft-button,.icon-button { color: var(--ink); border-color: #38383c; background: #171719; }
+    .top-button:hover,.soft-button:hover,.icon-button:hover { border-color: #2997ff; background: #202024; }
+    .hero-wrap { padding: 0; }
+    .hero { min-height: 620px; padding: 48px 26px 0; flex-direction: column; justify-content: flex-start; gap: 0; border-radius: 0; background: radial-gradient(ellipse at 50% 100%,rgba(0,91,190,.2),transparent 54%); }
+    .hero:before,.hero:after { display:none; }
+    .hero-copy { max-width: 960px; text-align: center; }
+    .eyebrow { color: #9dcaff; }
+    .eyebrow .icon,.hero-note .icon { color: #2997ff; }
+    h1 { margin: 13px auto 13px; max-width: 900px; font-size: clamp(38px,7.4vw,82px); letter-spacing: -1.8px; line-height: 1.2; }
+    .hero-copy p { max-width: 720px; margin: 0 auto; color: #a1a1a6; font-size: clamp(14px,1.9vw,21px); line-height: 1.75; }
+    .hero-note { justify-content: center; color: #b3b3b8; }
+    .hero-art { width: min(470px,90vw); min-width: 0; height: 350px; margin: 5px 0 0; }
+    .suitcase-stage { position: relative; width: 100%; height: 100%; overflow: hidden; perspective: 1000px; }
+    .case-glow { position:absolute; inset:18% 3% 3%; border-radius:50%; background:radial-gradient(ellipse,rgba(0,113,227,.21),rgba(0,63,150,.07) 45%,transparent 72%); filter:blur(8px); }
+    .case-shadow { position:absolute; left:50%; bottom:37px; width:190px; height:34px; border-radius:50%; background:rgba(0,0,0,.8); filter:blur(15px); transform:translateX(-50%); }
+    .case-display { position:absolute; inset:0; perspective:1000px; transform-style:preserve-3d; touch-action:pan-y; cursor:grab; outline:none; }
+    .case-display:active { cursor:grabbing; }
+    .suitcase { --case-color:rgb(0,113,227); position:absolute; left:50%; top:55%; width:188px; height:252px; margin:-126px 0 0 -94px; transform:rotateY(calc(var(--case-yaw,-12deg) + var(--case-tilt-y,0deg))) rotateX(var(--case-tilt,0deg)); transform-style:preserve-3d; transition:filter .25s; filter:drop-shadow(0 18px 20px rgba(0,0,0,.5)); }
+    .case-back { position:absolute; inset:0; border-radius:30px; background:#004b98; transform:translateZ(-13px); }
+    .case-side { position:absolute; top:12px; left:calc(100% - 3px); width:33px; height:calc(100% - 24px); border-radius:0 12px 12px 0; background:linear-gradient(90deg,var(--case-color),var(--case-color-dark)); transform:rotateY(90deg); transform-origin:left center; }
+    .case-face { position:absolute; inset:0; display:flex; justify-content:space-evenly; padding:38px 25px 28px; border:1px solid rgba(140,205,255,.5); border-radius:29px; background:linear-gradient(105deg,rgba(0,26,69,.54),transparent 25%,rgba(255,255,255,.22) 54%,transparent 82%),linear-gradient(145deg,var(--case-color-light),var(--case-color) 42%,var(--case-color-dark)); box-shadow:inset 5px 0 12px rgba(255,255,255,.12),inset -8px -8px 22px rgba(0,27,74,.34),inset 0 0 0 5px rgba(0,0,0,.045); transform:translateZ(14px); }
+    .case-face i { display:block; width:8px; height:76%; border-radius:8px; background:linear-gradient(90deg,rgba(0,32,86,.55),rgba(115,197,255,.3),rgba(0,32,86,.48)); box-shadow:0 2px 7px rgba(0,25,75,.27); }
+    .case-handle { position:absolute; z-index:3; left:calc(50% - 37px); top:-45px; width:74px; height:48px; transform:translateZ(2px); }
+    .case-handle b { position:absolute; top:17px; width:7px; height:31px; border-radius:6px; background:linear-gradient(90deg,#1e2025,#494b52,#131519); }
+    .case-handle b:first-child { left:9px; } .case-handle b:nth-child(2) { right:9px; }
+    .case-handle i { position:absolute; top:11px; left:0; width:74px; height:10px; border-radius:5px; background:linear-gradient(#34373e,#15171a); box-shadow:0 3px 6px #0009; }
+    .case-wheels { position:absolute; left:19px; right:19px; bottom:-12px; display:flex; justify-content:space-between; transform:translateZ(3px); }
+    .case-wheels i { width:17px; height:23px; border-radius:5px 5px 8px 8px; background:linear-gradient(90deg,#111318,#393b42,#111318); box-shadow:0 3px 5px #000a; }
+    .case-tag { position:absolute; z-index:4; left:calc(50% - 167px); top:54%; display:flex; flex-direction:column; align-items:center; width:76px; min-height:122px; padding:26px 6px 8px; border-radius:4px 4px 10px 10px; color:#16171a; background:linear-gradient(#fff,#f0f0f1); box-shadow:0 8px 14px #0007; transform:translateY(-10%) rotate(-7deg) translateZ(50px); }
+    .case-tag:before { position:absolute; top:-1px; left:0; right:0; height:25px; content:""; background:#087be8; border-radius:4px 4px 0 0; }
+    .case-tag:after { position:absolute; top:6px; left:50%; width:7px; height:7px; content:""; border-radius:50%; background:#fff; transform:translateX(-50%); }
+    .case-tag span { position:absolute; top:-10px; right:5px; width:1px; height:18px; background:#888; transform:rotate(-25deg); }
+    .case-tag small { color:#71747b; font-size:9px; }
+    .case-tag strong { max-width:100%; overflow:hidden; color:#111; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+    .case-tag em { margin-top:auto; color:#9b9da2; font-size:9px; font-style:normal; }
+    .case-hint { position:absolute; right:0; bottom:4px; left:0; color:#8d929b; font-size:10px; text-align:center; pointer-events:none; }
+    .case-display.hop .suitcase { animation: suitcase-hop .48s cubic-bezier(.2,.8,.3,1); }
+    @keyframes suitcase-hop { 0%,100% { translate:0 0; } 42% { translate:0 -26px; } }
+    main { background:#000; }
+    .card { border-color:#28282c; background:#151517; box-shadow:none; }
+    .section-kicker,.progress-copy span,.category-count,.category-meta,.list-heading p,.item-note,.overview-head span,.category-progress-label small { color:#a1a1a6; }
+    .summary-pill { color:#c4c4c9; background:#222225; }
+    .summary-pill .icon { color:#2997ff; }
+    .ring { background:conic-gradient(var(--green) var(--progress,0%),#303034 0); }
+    .ring:before { background:#151517; }
+    .ring span { color:#64b8ff; }
+    .category-overview,.progress-card,.category,.planner,.quick-card { background:#151517; }
+    .overview-clear { color:#64b8ff; }
+    .category-progress-button { color:var(--ink); }
+    .category-progress-button:hover,.category-progress-button[aria-pressed="true"] { border-color:#23466a; background:#10243a; }
+    .category-progress-track { background:#303034; }
+    .category-progress-track i { background:#2997ff; }
+    .filter-btn { color:#a1a1a6; }
+    .filter-btn:hover { background:#242428; }
+    .filter-btn.active { background:#2997ff; color:white; }
+    .search-input,.field input,.field select { border-color:#3b3b40; background:#202023; color:#f5f5f7; }
+    .search-input::placeholder,.field input::placeholder { color:#88888f; }
+    .category-icon,.planner-icon,.quick-icon { color:#64b8ff; background:#102943; }
+    .packing-item { border-color:#29292d; }
+    .checkmark { border-color:#5b5b61; background:#202023; }
+    .check-wrap input:checked + .checkmark { border-color:#2997ff; background:#2997ff; }
+    .packing-item.done .item-name { color:#85858b; text-decoration-color:#69696f; }
+    .item-qty { color:#c1c1c6; background:#252529; }
+    .field label,.field-label { color:#d0d0d4; }
+    .days-control { border-color:#3b3b40; background:#202023; }
+    .days-control button { color:#64b8ff; background:#202023; }
+    .days-control button:hover { background:#102943; }
+    .weather-option label { border-color:#3b3b40; color:#b0b0b6; background:#202023; }
+    .weather-option input:checked + label { border-color:#2997ff; color:#64b8ff; background:#102943; }
+    .generate-btn { background:#087be8; color:#fff; }
+    .generate-btn:hover { background:#1689f6; }
+    .planner-foot,.tip-small,.footer { color:#85858b; }
+    .tip-card { border-color:#2e3d4d; background:#111b25; }
+    .tip-title,.tip-card b { color:#aad6ff; }
+    .tip-card p { color:#a1a1a6; }
+    .quick-row { border-color:#29292d; }
+    dialog { border-color:#36363b; background:#171719; color:var(--ink); }
+    .dialog-close { color:#d1d1d6; background:#27272b; }
+    .secondary-action { border-color:#414147; color:#d0d0d4; background:#222225; }
+    .toast { background:#252529; }
+    .empty-state strong { color:var(--ink); }
+    @media (max-width:760px) {
+      .hero { min-height:540px; padding:40px 20px 0; }
+      .hero-art { width:min(430px,94vw); height:310px; }
+      h1 { font-size:clamp(36px,9vw,54px); letter-spacing:-.8px; }
+      .hero-note { margin-top:10px; }
+    }
+    @media (max-width:440px) {
+      .hero { min-height:490px; padding-inline:14px; }
+      .hero-art { height:270px; }
+      .suitcase { width:154px; height:212px; margin:-106px 0 0 -77px; }
+      .case-face { padding:32px 19px 24px; border-radius:25px; }
+      .case-face i { width:7px; }
+      .case-handle { transform:scale(.85) translateZ(2px); transform-origin:bottom center; }
+      .case-tag { left:calc(50% - 136px); width:65px; min-height:108px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .case-display.hop .suitcase { animation:none; }
+      .suitcase,.case-face,.case-tag { transition:none!important; }
+    }
+    @media print {
+      :root { color-scheme:light; --ink:#111; --muted:#555; --line:#ddd; --paper:#fff; --canvas:#fff; }
+      body,main { color:#111; background:#fff; }
+      .card { color:#111; border:1px solid #ddd; background:#fff; }
+      .ring:before { background:#fff; }
+    }
+
   </style>
 </head>
 <body>
@@ -348,21 +476,21 @@
           <p>قائمة تجهيز على مقاسك، من جواز السفر إلى آخر شاحن. علّم على كل غرض وانطلق وأنت مطمئن.</p>
           <div class="hero-note"><svg class="icon"><use href="#i-check"/></svg> كل شيء محفوظ تلقائيًا على جهازك</div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 230 190" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="116" cy="171" rx="91" ry="12" fill="#092F25" opacity=".28"/>
-            <path d="M79 46c0-15 11-27 26-27h20c15 0 26 12 26 27v14h-17V47c0-7-4-11-11-11h-16c-7 0-11 4-11 11v13H79V46Z" fill="#F4B66F"/>
-            <rect x="34" y="52" width="162" height="112" rx="24" fill="#F6F3E9"/>
-            <path d="M38 78c0-8 6-14 14-14h126c8 0 14 6 14 14v64c0 8-6 14-14 14H52c-8 0-14-6-14-14V78Z" fill="#E8EEE4"/>
-            <path d="M112 66h7v89h-7z" fill="#D4DED4"/>
-            <rect x="68" y="88" width="32" height="33" rx="10" fill="#17654C"/>
-            <path d="M76 99h16m-16 8h11" stroke="#D6E6D9" stroke-width="3" stroke-linecap="round"/>
-            <rect x="132" y="88" width="33" height="33" rx="10" fill="#F3A65A"/>
-            <path d="m140 105 5 5 11-12" stroke="#fff9ef" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M57 153v11m116-11v11" stroke="#C7D0C4" stroke-width="8" stroke-linecap="round"/>
-            <circle cx="197" cy="43" r="18" fill="#2D8061" opacity=".8"/><path d="m190 43 5 5 10-11" stroke="#E8F3EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="m35 37 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" fill="#F4B66F"/>
-          </svg>
+        <div class="hero-art">
+          <div class="suitcase-stage">
+            <div class="case-glow" aria-hidden="true"></div>
+            <div class="case-shadow" aria-hidden="true"></div>
+            <div class="case-display" id="caseDisplay" role="img" tabindex="0" aria-label="شنطة سفر تفاعلية" aria-describedby="caseHint">
+              <div class="case-tag" aria-hidden="true"><span></span><small>وجهتي</small><strong id="caseDestination">دبي</strong><em>شَنطة</em></div>
+              <div class="suitcase" id="suitcase">
+                <div class="case-side"></div><div class="case-back"></div>
+                <div class="case-face"><i></i><i></i><i></i><i></i></div>
+                <div class="case-handle"><b></b><b></b><i></i></div>
+                <div class="case-wheels"><i></i><i></i></div>
+              </div>
+            </div>
+            <span class="case-hint" id="caseHint">اسحب لتدوير الشنطة، واضغط عليها لتقفز</span>
+          </div>
         </div>
       </section>
     </div>
@@ -561,6 +689,20 @@
     }
     function icon(name, cls = 'icon') { return `<svg class="${cls}" aria-hidden="true"><use href="#${name}"/></svg>`; }
     function dayWord(n) { return n === 1 ? 'يوم واحد' : `${n} أيام`; }
+    function updateSuitcase(progress, destination) {
+      const scene = document.getElementById('caseDisplay');
+      const bag = document.getElementById('suitcase');
+      const tag = document.getElementById('caseDestination');
+      if (!scene || !bag || !tag) return;
+      const amount = Math.max(0, Math.min(1, Number(progress) || 0));
+      const blend = (start, finish) => `rgb(${start.map((value, index) => Math.round(value + (finish[index] - value) * amount)).join(',')})`;
+      bag.style.setProperty('--case-color', blend([0,113,227],[48,209,88]));
+      bag.style.setProperty('--case-color-light', blend([32,164,255],[137,233,161]));
+      bag.style.setProperty('--case-color-dark', blend([0,70,145],[18,125,52]));
+      const place = String(destination || 'وجهتك').trim() || 'وجهتك';
+      tag.textContent = place.slice(0, 18);
+      scene.setAttribute('aria-label', `شنطة السفر: تم تجهيز ${Math.round(amount * 100)} بالمئة، الوجهة ${place}`);
+    }
     function updateSummary() {
       const trip = state.trip;
       const done = state.items.filter(x => x.checked).length;
@@ -571,6 +713,7 @@
       document.getElementById('progressPercent').textContent = `${percent}%`;
       document.getElementById('progressRing').style.setProperty('--progress', `${percent}%`);
       document.getElementById('progressRing').setAttribute('aria-label', `نسبة التجهيز ${percent} بالمئة`);
+      updateSuitcase(total ? done / total : 0, trip.destination);
       document.getElementById('progressTitle').textContent = percent === 100 && total ? 'يا سلام، كل شيء جاهز!' : 'قائمة رحلتك جاهزة';
       const pills = [
         `${icon('i-pin')}<span>${escapeHtml(trip.destination || 'وجهتك')}</span>`,
@@ -743,6 +886,54 @@
       }
     });
     syncForm(); render(); saveState();
+
+    const caseDisplay = document.getElementById('caseDisplay');
+    const suitcase = document.getElementById('suitcase');
+    let caseYaw = -12;
+    let caseDrag = null;
+    const hopSuitcase = () => {
+      caseDisplay.classList.remove('hop');
+      void caseDisplay.offsetWidth;
+      caseDisplay.classList.add('hop');
+      window.setTimeout(() => caseDisplay.classList.remove('hop'), 520);
+    };
+    caseDisplay.addEventListener('pointerdown', event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      caseDrag = { x: event.clientX, y: event.clientY, yaw: caseYaw, moved: false };
+      caseDisplay.setPointerCapture(event.pointerId);
+    });
+    caseDisplay.addEventListener('pointermove', event => {
+      const rect = caseDisplay.getBoundingClientRect();
+      const tiltX = ((event.clientY - rect.top) / rect.height - .5) * -7;
+      const tiltY = ((event.clientX - rect.left) / rect.width - .5) * 5;
+      if (caseDrag) {
+        const dx = event.clientX - caseDrag.x;
+        if (Math.abs(dx) > 3 || Math.abs(event.clientY - caseDrag.y) > 7) caseDrag.moved = true;
+        caseYaw = caseDrag.yaw + dx * .7;
+        suitcase.style.setProperty('--case-yaw', `${caseYaw}deg`);
+      } else if (event.pointerType === 'mouse') {
+        suitcase.style.setProperty('--case-tilt', `${tiltX}deg`);
+        suitcase.style.setProperty('--case-tilt-y', `${tiltY}deg`);
+      }
+    });
+    const endCaseDrag = () => {
+      if (!caseDrag) return;
+      if (!caseDrag.moved) hopSuitcase();
+      caseDrag = null;
+      suitcase.style.setProperty('--case-tilt', '0deg');
+      suitcase.style.setProperty('--case-tilt-y', '0deg');
+    };
+    caseDisplay.addEventListener('pointerup', endCaseDrag);
+    caseDisplay.addEventListener('pointercancel', endCaseDrag);
+    caseDisplay.addEventListener('pointerleave', () => {
+      if (!caseDrag) {
+        suitcase.style.setProperty('--case-tilt', '0deg');
+        suitcase.style.setProperty('--case-tilt-y', '0deg');
+      }
+    });
+    caseDisplay.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); hopSuitcase(); }
+    });
   })();
   </script>
 </body>
