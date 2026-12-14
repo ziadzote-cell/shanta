@@ -436,8 +436,8 @@
     }
 
     /* واجهة تطبيق متوازنة للشاشة الصغيرة والشاشة الرئيسية */
-    html { min-height: 100%; background: #05070b; }
-    body { min-height: 100vh; min-height: 100svh; overflow-x: clip; }
+    html { min-height: 100%; background: #05070b; overflow-x: hidden; }
+    body { min-height: 100vh; min-height: 100svh; width: 100%; max-width: 100%; overflow-x: hidden; }
     .topbar {
       position: sticky; top: 0; z-index: 20;
       height: auto; min-height: calc(64px + env(safe-area-inset-top));
@@ -1246,16 +1246,18 @@
     };
     caseDisplay.addEventListener('pointerdown', event => {
       if (event.button !== undefined && event.button !== 0) return;
-      caseDrag = { x: event.clientX, y: event.clientY, yaw: caseYaw, moved: false };
+        caseDrag = { x: event.clientX, y: event.clientY, yaw: caseYaw, moved: false, pointerType: event.pointerType };
       caseDisplay.setPointerCapture(event.pointerId);
     });
     caseDisplay.addEventListener('pointermove', event => {
       if (caseDrag) {
         const dx = event.clientX - caseDrag.x;
         if (Math.abs(dx) > 3 || Math.abs(event.clientY - caseDrag.y) > 7) caseDrag.moved = true;
-        caseYaw = caseDrag.yaw + dx * .007;
-        if (!case3d) fallbackSuitcase.style.setProperty('--case-yaw', `${caseYaw * 57.3}deg`);
-        else case3d.requestRender();
+        if (caseDrag.pointerType !== 'touch') {
+          caseYaw = caseDrag.yaw + dx * .007;
+          if (!case3d) fallbackSuitcase.style.setProperty('--case-yaw', `${caseYaw * 57.3}deg`);
+          else case3d.requestRender();
+        }
       }
     });
     const endCaseDrag = () => {
